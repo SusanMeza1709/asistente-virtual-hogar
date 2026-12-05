@@ -97,6 +97,7 @@
 
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const STORAGE_KEY = 'asistente_hogar_historial';
+    const CONVERSATION_ID_KEY = 'asistente_hogar_conversation_id';
     const VOICE_STORAGE_KEY = 'asistente_hogar_voice_name';
     const AUTO_READ_STORAGE_KEY = 'asistente_hogar_auto_read';
     let recognition = null;
@@ -351,7 +352,10 @@
         const res = await fetch('/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: clean })
+          body: JSON.stringify({
+            message: clean,
+            conversation_id: sessionStorage.getItem(CONVERSATION_ID_KEY)
+          })
         });
 
         if (!res.ok) {
@@ -359,6 +363,9 @@
         }
 
         const data = await res.json();
+        if (data.conversation_id) {
+          sessionStorage.setItem(CONVERSATION_ID_KEY, data.conversation_id);
+        }
         const text = data.reply || 'No hubo respuesta.';
         lastAssistantReply = text;
         reply.textContent = text;
@@ -380,11 +387,23 @@
       if (!lastAssistantReply) return;
       speak(lastAssistantReply);
     });
-    clearBtn.addEventListener('click', () => {
-      conversation = [];
-      sessionStorage.removeItem(STORAGE_KEY);
-      renderHistory();
-      reply.textContent = 'Historial limpiado.';
+    clearBtn.addEventListener('click', async () => {
+      const conversationId = sessionStorage.getItem(CONVERSATION_ID_KEY);
+      try {
+        if (conversationId) {
+          const res = await fetch(`/chat/${encodeURIComponent(conversationId)}`, {
+            method: 'DELETE'
+          });
+          if (!res.ok) throw new Error('No se pudo borrar el contexto anterior.');
+        }
+        conversation = [];
+        sessionStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(CONVERSATION_ID_KEY);
+        renderHistory();
+        reply.textContent = 'Conversación nueva. Puedes empezar un tema nuevo.';
+      } catch (error) {
+        reply.textContent = error.message || 'No se pudo reiniciar la conversación.';
+      }
     });
 
     document.getElementById('testVoiceBtn').addEventListener('click', () => {

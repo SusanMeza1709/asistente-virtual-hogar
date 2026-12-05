@@ -176,7 +176,11 @@ class OpenAIService:
         return learned
 
     @staticmethod
-    def interpret(db: Session, message: str) -> str | None:
+    def interpret(
+        db: Session,
+        message: str,
+        conversation_history: list[dict[str, str]] | None = None,
+    ) -> str | None:
         api_key = (os.getenv("OPENAI_API_KEY") or "").strip()
         if not api_key:
             return None
@@ -221,6 +225,10 @@ class OpenAIService:
             f"{allowed}. No inventes cantidades; usa 1 si no se indicó. "
             "update_unit requiere name y unit; interpreta sinónimos y unidades coloquiales "
             "como kilos, gramos, litros, unidades, cajas o paquetes. "
+            "Usa el historial reciente para resolver referencias como «también», "
+            "«lo mismo» o una unidad omitida solo cuando el contexto sea inequívoco. "
+            "Si hay más de una interpretación razonable, usa chat para pedir aclaración "
+            "y no modifiques el inventario. "
             "Usa el catálogo como guía inicial de categorías y unidades, pero prioriza "
             "la configuración guardada para el producto. No inventes factores marcados "
             "como variables; si el usuario los confirma o corrige, usa ese valor guardado. "
@@ -245,20 +253,25 @@ class OpenAIService:
             "Responde exclusivamente JSON válido con: action, name, quantity, unit, "
             "unit_price, location, memory_key, memory_value, answer, learned_aliases."
         )
+        context_message = (
+            f"Inventario y preferencias guardadas: {products or 'vacío'}\n"
+            f"Catálogo relevante: {catalog_context or 'sin coincidencias'}\n"
+            f"Memorias: {memories or 'ninguna'}"
+        )
+        history_messages = [
+            {"role": item["role"], "content": item["content"]}
+            for item in (conversation_history or [])[-20:]
+            if item.get("role") in {"user", "assistant"}
+        ]
         payload = {
             "model": (os.getenv("OPENAI_MODEL") or "gpt-4o-mini").strip(),
             "temperature": 0,
             "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": prompt},
-                {
-                    "role": "user",
-                    "content": (
-                        f"Inventario y preferencias guardadas: {products or 'vacío'}\n"
-                        f"Catálogo relevante: {catalog_context or 'sin coincidencias'}\n"
-                        f"Memorias: {memories or 'ninguna'}\nMensaje: {message}"
-                    ),
-                },
+                {"role": "system", "content": context_message},
+                *history_messages,
+                {"role": "user", "content": message},
             ],
         }
         request = urllib.request.Request(

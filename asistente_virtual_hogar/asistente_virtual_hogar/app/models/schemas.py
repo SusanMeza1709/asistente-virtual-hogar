@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from typing import Optional
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -125,10 +126,12 @@ class MemoryResponse(BaseModel):
 
 class ChatMessage(BaseModel):
     message: str = Field(..., min_length=1)
+    conversation_id: UUID | None = None
 
 
 class ChatResponse(BaseModel):
     reply: str
+    conversation_id: UUID | None = None
 
 
 class AlertItem(BaseModel):

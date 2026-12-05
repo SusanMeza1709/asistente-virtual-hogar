@@ -145,6 +145,7 @@
       <div class="grid">
         <button id="sendBtn">Enviar consulta</button>
         <button id="clearBtn">Limpiar respuesta</button>
+        <button id="newConversationBtn" class="secondary">Nueva conversación</button>
       </div>
 
       <div id="output" class="output">Aquí aparecerá la respuesta del asistente.</div>
@@ -167,6 +168,8 @@
     const prompt = document.getElementById('prompt');
     const sendBtn = document.getElementById('sendBtn');
     const clearBtn = document.getElementById('clearBtn');
+    const newConversationBtn = document.getElementById('newConversationBtn');
+    const CONVERSATION_ID_KEY = 'mia_chat_conversation_id';
 
     async function ask(query) {
       const text = (query || '').trim();
@@ -177,10 +180,16 @@
         const res = await fetch('/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text })
+          body: JSON.stringify({
+            message: text,
+            conversation_id: localStorage.getItem(CONVERSATION_ID_KEY)
+          })
         });
         if (!res.ok) throw new Error('Fallo al consultar /chat');
         const data = await res.json();
+        if (data.conversation_id) {
+          localStorage.setItem(CONVERSATION_ID_KEY, data.conversation_id);
+        }
         output.textContent = data.reply || 'Sin respuesta.';
       } catch (_) {
         output.textContent = 'No se pudo obtener respuesta del asistente.';
@@ -199,6 +208,21 @@
     clearBtn.addEventListener('click', () => {
       prompt.value = '';
       output.textContent = 'Aquí aparecerá la respuesta del asistente.';
+    });
+    newConversationBtn.addEventListener('click', async () => {
+      const conversationId = localStorage.getItem(CONVERSATION_ID_KEY);
+      try {
+        if (conversationId) {
+          const res = await fetch(`/chat/${encodeURIComponent(conversationId)}`, {
+            method: 'DELETE'
+          });
+          if (!res.ok) throw new Error('No se pudo borrar el contexto anterior.');
+        }
+        localStorage.removeItem(CONVERSATION_ID_KEY);
+        output.textContent = 'Conversación reiniciada. Puedes empezar un tema nuevo.';
+      } catch (error) {
+        output.textContent = error.message || 'No se pudo reiniciar la conversación.';
+      }
     });
 
     ask('resumen diario');

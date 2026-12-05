@@ -90,7 +90,7 @@ El reconocimiento de voz del navegador requiere HTTPS en la mayoría de disposit
 
 ## Configurar OpenAI
 
-El chat usa las reglas existentes primero y OpenAI solo como interpretación fallback cuando el texto no coincide con una regla conocida.
+El chat usa reglas locales para las órdenes conocidas y OpenAI como intérprete de lenguaje natural cuando la orden no coincide, está incompleta o depende del contexto reciente. Para interpretar paráfrasis y referencias entre mensajes se necesita `OPENAI_API_KEY`.
 
 En Render, agrega:
 
@@ -105,6 +105,8 @@ Ejemplos que OpenAI puede adaptar:
 - `Cambia el arroz al estante superior`
 
 OpenAI convierte el mensaje en una intención estructurada. La modificación real sigue pasando por los servicios locales de inventario, compras y memoria.
+
+Las interfaces `/voz` y `/panel` conservan un `conversation_id` para que mensajes de la misma conversación compartan contexto, por ejemplo «agrega 5 kilos de azúcar» seguido de «también 3 de arroz». El servidor envía hasta los 20 mensajes recientes al intérprete y conserva hasta 100 mensajes por conversación. El contexto es independiente entre IDs; usa «Limpiar historial» en voz o «Nueva conversación» en el panel para borrar el anterior. Los clientes de la API deben reutilizar el `conversation_id` recibido en la respuesta.
 
 ## Catálogo maestro y aprendizaje del usuario
 
@@ -307,14 +309,17 @@ POST /memoria
 }
 ```
 
-### Chat por reglas
+### Chat
 
 ```json
 POST /chat
 {
-  "message": "agregar producto Avena, cantidad 1, unidad bolsa, categoria Cereales, ubicacion Despensa, stock_minimo 1"
+  "message": "también 3 de arroz",
+  "conversation_id": "c1be5c70-7f29-48ce-8da5-fd9c4a873b92"
 }
 ```
+
+`conversation_id` es opcional en el primer mensaje. Reutiliza el valor que devuelve la respuesta para continuar; envía `DELETE /chat/{conversation_id}` para borrar ese historial.
 
 También puedes usar:
 

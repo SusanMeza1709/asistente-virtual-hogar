@@ -13,13 +13,45 @@ router = APIRouter(prefix="/chat", tags=["Chat"])
 def chat(payload: ChatMessage, db: Session = Depends(get_db)):
     try:
         local_reply = ChatService.reply(db, payload.message)
+        normalized_message = ChatService._normalize(payload.message)
+        location_intent = ChatService._contains_any(
+            normalized_message,
+            (
+                "ubicacion",
+                "lugar",
+                "mueve",
+                "mover",
+                "pon",
+                "poner",
+                "guarda",
+                "guardar",
+                "almacena",
+                "almacenar",
+                "coloca",
+                "colocar",
+                "deja",
+                "dejar",
+                "ubica",
+                "ubicar",
+                "refrigerador",
+                "refrigeradora",
+                "refri",
+                "nevera",
+                "frigorifico",
+            ),
+        )
+        unclear_reply = (
+            local_reply.startswith("No te seguí del todo")
+            or local_reply.startswith("No logré interpretar")
+            or local_reply.startswith("No te entendí bien")
+        )
+        unresolved_location = location_intent and (
+            local_reply.startswith("No encontré")
+            or local_reply.startswith("Entendí que quieres cambiar una ubicación")
+        )
         if (
             OpenAIService.available()
-            and (
-                local_reply.startswith("No te seguí del todo")
-                or local_reply.startswith("No logré interpretar")
-                or local_reply.startswith("No te entendí bien")
-            )
+            and (unclear_reply or unresolved_location)
         ):
             ai_reply = OpenAIService.interpret(db, payload.message)
             if ai_reply:

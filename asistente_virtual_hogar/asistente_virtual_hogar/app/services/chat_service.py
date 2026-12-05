@@ -2285,8 +2285,8 @@ class ChatService:
     @staticmethod
     def _try_update_location(db: Session, text_n: str) -> str | None:
         patterns = [
-            r"(?:cambia|cambiar|actualiza|actualizar|modifica|modificar)\s+(?:la\s+)?(?:ubicacion|ubicación|lugar)\s+de\s+(?P<name>.+?)\s+(?:a|en)\s+(?P<location>.+)",
-            r"(?:mueve|mover|pon)\s+(?P<name>.+?)\s+(?:a|al|en)\s+(?P<location>.+)",
+            r"(?:cambia|cambiar|actualiza|actualizar|modifica|modificar)\s+(?:la\s+)?(?:ubicacion|ubicación|lugar)\s+de\s+(?P<name>.+?)\s+(?:a|al|en|dentro\s+de|dentro\s+del|dentro\s+de\s+la)\s+(?P<location>.+)",
+            r"(?:mueve|mover|pon|poner|guarda|guardar|almacena|almacenar|coloca|colocar|deja|dejar|ubica|ubicar|mete|meter)\s+(?P<name>.+?)\s+(?:a|al|en|dentro\s+de|dentro\s+del|dentro\s+de\s+la)\s+(?P<location>.+)",
         ]
 
         match = None

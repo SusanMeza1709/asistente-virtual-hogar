@@ -396,6 +396,14 @@ class ChatService:
         "limon": "kilo",
         "limón": "kilo",
     }
+    UNIT_PATTERN = (
+        r"(?:kilogramos?|kilos?|kg|gramos?|g|mililitros?|ml|litros?|l|"
+        r"centimetros?|metros?|"
+        r"unidades?|docenas?|doc|tarros?|cajas?|paquetes?|bolsas?|botellas?|"
+        r"latas?|frascos?|piezas?|barras?|sobres?|rollos?|bandejas?|libras?|"
+        r"onzas?|tazas?|vasos?|sacos?|rebanadas?|porciones?|"
+        r"cucharadas?|cucharaditas?|cubetas?)"
+    )
 
     NATURAL_INTROS = (
         "Perfecto,",
@@ -1216,19 +1224,59 @@ class ChatService:
         if not raw_unit:
             return None
         value = ChatService._normalize(raw_unit)
-        if value in ("kg", "kgs", "kilo", "kilos"):
-            return "kilo"
-        if value in ("g", "gramo", "gramos"):
-            return "gramo"
-        if value in ("lt", "l", "litro", "litros"):
-            return "litro"
-        if value in ("unidad", "unidades", "u"):
-            return "unidad"
-        if value in ("docena", "docenas", "doc"):
-            return "docena"
-        if value in ("tarro", "tarros"):
-            return "tarro"
-        return value
+        aliases = {
+            "kg": "kilo",
+            "kgs": "kilo",
+            "kilo": "kilo",
+            "kilos": "kilo",
+            "kilogramo": "kilo",
+            "kilogramos": "kilo",
+            "g": "gramo",
+            "gramo": "gramo",
+            "gramos": "gramo",
+            "l": "litro",
+            "lt": "litro",
+            "litro": "litro",
+            "litros": "litro",
+            "ml": "mililitro",
+            "mililitro": "mililitro",
+            "mililitros": "mililitro",
+            "metro": "metro",
+            "metros": "metro",
+            "centimetro": "centimetro",
+            "centimetros": "centimetro",
+            "u": "unidad",
+            "unidad": "unidad",
+            "unidades": "unidad",
+            "doc": "docena",
+            "docena": "docena",
+            "docenas": "docena",
+        }
+        singular_units = {
+            "tarros": "tarro",
+            "cajas": "caja",
+            "paquetes": "paquete",
+            "bolsas": "bolsa",
+            "botellas": "botella",
+            "latas": "lata",
+            "frascos": "frasco",
+            "piezas": "pieza",
+            "barras": "barra",
+            "sobres": "sobre",
+            "rollos": "rollo",
+            "bandejas": "bandeja",
+            "libras": "libra",
+            "onzas": "onza",
+            "tazas": "taza",
+            "vasos": "vaso",
+            "sacos": "saco",
+            "rebanadas": "rebanada",
+            "porciones": "porcion",
+            "cucharadas": "cucharada",
+            "cucharaditas": "cucharadita",
+            "cubetas": "cubeta",
+        }
+        return aliases.get(value) or singular_units.get(value) or value
 
     @staticmethod
     def _extract_qty_and_unit(text: str) -> tuple[float, str | None] | None:
@@ -1249,7 +1297,7 @@ class ChatService:
         }
 
         word_numeric = re.search(
-            r"\b(?P<qty>un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s*(?P<unit>kilos?|kg|gramos?|g|tarros?|unidades?|litros?|l|docenas?|doc)\b",
+            rf"\b(?P<qty>un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s*(?P<unit>{ChatService.UNIT_PATTERN})\b",
             normalized,
         )
         if word_numeric:
@@ -1257,7 +1305,7 @@ class ChatService:
             unit = ChatService._normalize_unit_label(word_numeric.group("unit"))
             return qty, unit
         mixed_worded = re.search(
-            r"\b(?P<int>\d+)\s*(?P<unit>kilos?|kg|gramos?|g|tarros?|unidades?|litros?|l|docenas?|doc)\s+y\s+(?P<word>medio|media|cuarto)\b",
+            rf"\b(?P<int>\d+)\s*(?P<unit>{ChatService.UNIT_PATTERN})\s+y\s+(?P<word>medio|media|cuarto)\b",
             normalized,
         )
         if mixed_worded:
@@ -1267,7 +1315,7 @@ class ChatService:
             return whole + fraction, unit
 
         mixed = re.search(
-            r"\b(?P<int>\d+)\s+(?P<frac>\d+\s*/\s*\d+)\s*(?P<unit>kilos?|kg|gramos?|g|tarros?|unidades?|litros?|l|docenas?|doc)?\b",
+            rf"\b(?P<int>\d+)\s+(?P<frac>\d+\s*/\s*\d+)\s*(?P<unit>{ChatService.UNIT_PATTERN})?\b",
             normalized,
         )
         if mixed:
@@ -1278,7 +1326,7 @@ class ChatService:
                 return whole + frac, unit
 
         fraction = re.search(
-            r"\b(?P<frac>\d+\s*/\s*\d+)\s*(?P<unit>kilos?|kg|gramos?|g|tarros?|unidades?|litros?|l|docenas?|doc)?\b",
+            rf"\b(?P<frac>\d+\s*/\s*\d+)\s*(?P<unit>{ChatService.UNIT_PATTERN})?\b",
             normalized,
         )
         if fraction:
@@ -1288,7 +1336,7 @@ class ChatService:
                 return frac, unit
 
         word_fraction = re.search(
-            r"\b(?P<word>tres\s+cuartos?|medio|media|cuarto)\s*(?P<unit>kilos?|kg|gramos?|g|tarros?|unidades?|litros?|l|docenas?|doc)?\b",
+            rf"\b(?P<word>tres\s+cuartos?|medio|media|cuarto)\s*(?P<unit>{ChatService.UNIT_PATTERN})?\b",
             normalized,
         )
         if word_fraction:
@@ -1301,7 +1349,7 @@ class ChatService:
             return value, unit
 
         numeric = re.search(
-            r"\b(?P<qty>\d+(?:[.,]\d+)?)\s*(?P<unit>kilos?|kg|gramos?|g|tarros?|unidades?|litros?|l|docenas?|doc)\b",
+            rf"\b(?P<qty>\d+(?:[.,]\d+)?)\s*(?P<unit>{ChatService.UNIT_PATTERN})\b",
             normalized,
         )
         if numeric:
@@ -1420,9 +1468,10 @@ class ChatService:
 
     @staticmethod
     def _try_update_product_unit(db: Session, text_n: str) -> str | None:
+        any_unit = r"[\wáéíóúñ-]+(?:\s+[\wáéíóúñ-]+)?"
         patterns = [
-            r"(?:cambia|cambiar|actualiza|actualizar|modifica|modificar)\s+(?:la\s+)?(?:unidad|medida)\s+de\s+(?P<name>.+?)\s+(?:a|por)\s+(?P<unit>kilos?|kg|gramos?|g|tarros?|unidades?|litros?|l|docenas?|doc)",
-            r"(?:pon|deja|usar|usa)\s+(?P<name>.+?)\s+(?:en|con)\s+(?P<unit>kilos?|kg|gramos?|g|tarros?|unidades?|litros?|l|docenas?|doc)",
+            rf"(?:cambia|cambiar|actualiza|actualizar|modifica|modificar|ajusta|ajustar|configura|configurar)\s+(?:la\s+)?(?:unidad|medida)\s+de\s+(?P<name>.+?)\s+(?:a|por|en|como)\s+(?P<unit>{any_unit})\s*$",
+            rf"(?:pon|poner|deja|dejar|usar|usa|cuenta|contar|mide|medir|maneja|manejar|registra|registrar|guarda|guardar|almacena|almacenar|cambia|cambiar|actualiza|actualizar|modifica|modificar|ajusta|ajustar)\s+(?P<name>.+?)\s+(?:en|con|por|como|a)\s+(?P<unit>{ChatService.UNIT_PATTERN})\s*$",
         ]
 
         match = None
@@ -1437,6 +1486,8 @@ class ChatService:
         target_unit = ChatService._normalize_unit_label(match.group("unit")) 
         if not name or not target_unit:
             return "Entendí que quieres cambiar la unidad, pero me faltó el producto o la unidad destino."
+        if len(target_unit) > 20:
+            return "Esa unidad es demasiado larga. Dime una unidad más corta, como kilo, litro, unidad o caja."
 
         product = ChatService._find_product_flexible(db, name)
         if not product:
@@ -1447,21 +1498,38 @@ class ChatService:
             return f"{product.name} ya está en {target_unit}."
 
         converted = ChatService._convert_product_stock_units(product, target_unit)
-        note = ""
-        if converted is not None:
-            current_converted, minimum_converted = converted
-            update_payload = ProductUpdate(
+        if converted is None:
+            ChatService._set_pending_action(
+                db,
+                "update_unit_manual",
+                stage="confirm",
+                product_id=product.id,
+                product_name=product.name,
+                previous_unit=previous_unit,
+                target_unit=target_unit,
+            )
+            return (
+                f"No puedo convertir automáticamente el stock de {product.name} "
+                f"de {previous_unit} a {target_unit}. ¿Quieres cambiarlo manualmente? "
+                f"Si respondes sí, te preguntaré el stock actual y el mínimo en {target_unit}. "
+                "Si no, no cambiaré nada."
+            )
+
+        current_converted, minimum_converted = converted
+        ProductService.update_product(
+            db,
+            product,
+            ProductUpdate(
                 unit=target_unit,
                 stock_current=current_converted,
                 stock_minimum=minimum_converted,
-            )
-            note = " Convertí también las cantidades de stock a la nueva unidad."
-        else:
-            update_payload = ProductUpdate(unit=target_unit)
-            note = " No convertí cantidades porque no hay equivalencia matemática directa entre esas unidades."
-
-        ProductService.update_product(db, product, update_payload)
-        return f"Listo. Cambié la unidad de {product.name} de {previous_unit} a {target_unit}.{note}"
+            ),
+        )
+        return (
+            f"Listo. Cambié la unidad de {product.name} de {previous_unit} a {target_unit}. "
+            f"Stock actual: {format_quantity_with_unit(current_converted, target_unit)}; "
+            f"mínimo: {format_quantity_with_unit(minimum_converted, target_unit)}."
+        )
 
     @staticmethod
     def _try_normalize_all_units(db: Session, text_n: str) -> str | None:
@@ -1563,6 +1631,10 @@ class ChatService:
         conversions = {
             ("gramo", "kilo"): 1 / 1000,
             ("kilo", "gramo"): 1000,
+            ("mililitro", "litro"): 1 / 1000,
+            ("litro", "mililitro"): 1000,
+            ("centimetro", "metro"): 1 / 100,
+            ("metro", "centimetro"): 100,
             ("docena", "unidad"): 12,
             ("unidad", "docena"): 1 / 12,
         }
@@ -1580,7 +1652,7 @@ class ChatService:
 
         # Example: "me costo 3.50 el 1/2 kilo" means total 3.50 for 0.5 kilo.
         reference_match = re.search(
-            r"\b(?:me\s+cost[óo]|cost[óo]|costo)\s+(?:(?:s\/|s\.)?\s*\d+(?:[.,]\d+)?|un\s+sol|\d+\s+sol(?:es)?(?:\s+con\s+\d{1,2}\s+centimos?)?|\d+\s+sol(?:es)?\s+\d{1,2}(?:\s+centimos?)?)\s*(?:el|por)\s+(?P<qty>\d+\s*/\s*\d+|\d+(?:[.,]\d+)?|medio|media|cuarto)\s*(?P<unit>kilos?|kg|gramos?|g|tarros?|unidades?|litros?|l|docenas?|doc)?\b",
+            rf"\b(?:me\s+cost[óo]|cost[óo]|costo)\s+(?:(?:s\/|s\.)?\s*\d+(?:[.,]\d+)?|un\s+sol|\d+\s+sol(?:es)?(?:\s+con\s+\d{{1,2}}\s+centimos?)?|\d+\s+sol(?:es)?\s+\d{{1,2}}(?:\s+centimos?)?)\s*(?:el|por)\s+(?P<qty>\d+\s*/\s*\d+|\d+(?:[.,]\d+)?|medio|media|cuarto)\s*(?P<unit>{ChatService.UNIT_PATTERN})?\b",
             text_n,
         )
         if not reference_match:
@@ -1603,51 +1675,106 @@ class ChatService:
     def _extract_unit_price(text: str) -> float | None:
         text_n = ChatService._normalize(text)
 
-        # Word-based sol amount for voice input: "tres soles con cincuenta"
         _word_sol_map = {
+            "un": 1, "uno": 1, "una": 1,
             "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6,
             "siete": 7, "ocho": 8, "nueve": 9, "diez": 10, "once": 11,
-            "doce": 12, "trece": 13, "catorce": 14, "quince": 15, "veinte": 20,
+            "doce": 12, "trece": 13, "catorce": 14, "quince": 15, "dieciseis": 16,
+            "diecisiete": 17, "dieciocho": 18, "diecinueve": 19, "veinte": 20,
+            "veintiuno": 21, "veintidos": 22, "veintitres": 23, "veinticuatro": 24,
+            "veinticinco": 25, "veintiseis": 26, "veintisiete": 27,
+            "veintiocho": 28, "veintinueve": 29, "treinta": 30, "cuarenta": 40,
+            "cincuenta": 50, "sesenta": 60, "setenta": 70, "ochenta": 80,
+            "noventa": 90,
         }
         _word_cent_map = {
-            "diez": 10, "quince": 15, "veinte": 20, "treinta": 30, "cuarenta": 40,
-            "cincuenta": 50, "sesenta": 60, "setenta": 70, "ochenta": 80, "noventa": 90,
+            "uno": 1, "un": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4,
+            "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "nueve": 9,
+            "diez": 10, "quince": 15, "veinte": 20, "veinticinco": 25,
+            "treinta": 30, "cuarenta": 40, "cincuenta": 50, "sesenta": 60,
+            "setenta": 70, "ochenta": 80, "noventa": 90,
         }
+        def _parse_spoken_cents(raw: str | None) -> int:
+            if not raw:
+                return 0
+            if raw in _word_cent_map:
+                return _word_cent_map[raw]
+            if " y " in raw:
+                tens, ones = raw.split(" y ", 1)
+                return _word_cent_map.get(tens, 0) + _word_cent_map.get(ones, 0)
+            return 0
+
+        word_cent_pattern = (
+            r"(?:cinco|diez|quince|veinte|veinticinco|treinta|cuarenta|cincuenta|"
+            r"sesenta|setenta|ochenta|noventa)"
+            r"(?:\s+y\s+(?:un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?"
+        )
         word_price = re.search(
-            r"\b(?:a|por|costo|cost[óo]|me\s+costo|me\s+cost[óo])\s+"
-            r"(?P<soles_w>dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte)\s+sol(?:es)?"
-            r"(?:\s+con\s+(?P<cents_w>cincuenta|veinte|treinta|cuarenta|sesenta|setenta|ochenta|noventa|diez|quince)(?:\s+centimos?)?)?\b",
+            r"\b(?:(?:a|por|costo|cost[óo]|me\s+costo|me\s+cost[óo])\s+)?"
+            r"(?P<soles_w>un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintidos|veintitres|veinticuatro|veinticinco|veintiseis|veintisiete|veintiocho|veintinueve|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)\s+sol(?:es)?"
+            rf"(?:\s+(?:(?:con|y)\s+)?(?P<cents_w>{word_cent_pattern})(?:\s+centimos?)?)?\b",
             text_n,
         )
         if word_price:
             soles = _word_sol_map.get(word_price.group("soles_w"), 0)
             cents_word = word_price.group("cents_w")
-            cents = _word_cent_map.get(cents_word, 0) if cents_word else 0
+            cents = _parse_spoken_cents(cents_word)
             return soles + cents / 100
 
         patterns = [
-            # "3 soles 50" (no connector)
-            r"\b(?:a|por|costo|costo|me\s+costo)\s+(?P<soles>\d+|un)\s+sol(?:es)?\s+(?P<cents2>\d{1,2})(?:\s+centimos?)?\b",
-            # "3 soles con 50" or "3 soles con 50 centimos" (centimos now optional)
-            r"\b(?:a|por|costo|costo|me\s+costo)\s+(?P<soles>\d+|un)\s+sol(?:es)?(?:\s+con\s+(?P<cents1>\d{1,2})(?:\s+centimos?)?)?\b",
+            r"\b(?:(?:a|por|costo|cost[óo]|me\s+costo|me\s+cost[óo])\s+)?"
+            r"(?P<soles>\d+|un|uno|una)\s+sol(?:es)?\s+"
+            rf"(?P<cents2>\d{{1,2}}|{word_cent_pattern})"
+            r"(?:\s+centimos?)?\b",
+            r"\b(?:(?:a|por|costo|cost[óo]|me\s+costo|me\s+cost[óo])\s+)?"
+            r"(?P<soles>\d+|un|uno|una)\s+sol(?:es)?"
+            rf"(?:\s+(?:con|y)\s+(?P<cents1>\d{{1,2}}|{word_cent_pattern})(?:\s+centimos?)?)?\b",
         ]
         for pattern in patterns:
             match = re.search(pattern, text_n)
             if match:
                 soles_raw = match.group("soles")
                 cents_raw = match.groupdict().get("cents1") or match.groupdict().get("cents2")
-                soles = 1 if soles_raw == "un" else int(soles_raw)
-                cents = int(cents_raw) if cents_raw else 0
+                soles = {"un": 1, "uno": 1, "una": 1}.get(soles_raw, int(soles_raw) if soles_raw.isdigit() else 0)
+                cents = (
+                    int(cents_raw)
+                    if cents_raw and cents_raw.isdigit()
+                    else _parse_spoken_cents(cents_raw)
+                )
                 return soles + (cents / 100)
+
+        numeric_cents_only = re.fullmatch(r"(?P<cents>\d{1,2})\s+centimos?", text_n)
+        if numeric_cents_only:
+            return int(numeric_cents_only.group("cents")) / 100
+
+        cents_only = re.fullmatch(rf"(?P<cents>{word_cent_pattern})\s+centimos?", text_n)
+        if cents_only:
+            return _parse_spoken_cents(cents_only.group("cents")) / 100
 
         decimal_patterns = [
             r"\ba\s*(?:s\/|s\.)?\s*(\d+(?:[.,]\d+)?)\b",
             r"\b(?:por|costo|cost[óo]|me\s+costo|me\s+cost[óo])\s*(?:s\/|s\.)?\s*(\d+(?:[.,]\d+)?)\b",
+            r"\b(?:s\/|s\.)\s*(\d+(?:[.,]\d+)?)\b",
         ]
         for pattern in decimal_patterns:
             match = re.search(pattern, text_n)
             if match:
                 return float(match.group(1).replace(",", "."))
+        return None
+
+    @staticmethod
+    def _extract_followup_price(text: str) -> float | None:
+        text_n = ChatService._normalize(text).strip()
+        amount = ChatService._extract_unit_price(text_n)
+        if amount is not None:
+            return amount
+
+        numeric = re.fullmatch(
+            r"(?:(?:s\/|s\.)\s*)?(?P<amount>\d+(?:[.,]\d{1,2})?)\s*(?:sol(?:es)?)?",
+            text_n,
+        )
+        if numeric:
+            return float(numeric.group("amount").replace(",", "."))
         return None
 
     @staticmethod
@@ -1664,13 +1791,13 @@ class ChatService:
 
     @staticmethod
     def _fmt_money(value: float) -> str:
-        # Display money rounded to nearest 10 centimos for natural voice/text output.
-        amount = round(round(float(value) * 10) / 10, 2)
+        amount = round(float(value), 2)
         if amount < 0:
             return f"menos {ChatService._fmt_money(abs(amount))}"
 
         if amount < 1:
-            return f"{amount:.2f} céntimos"
+            cents = int(round(amount * 100))
+            return f"{cents} céntimo" if cents == 1 else f"{cents} céntimos"
 
         cents_total = int(round(amount * 100))
 
@@ -1679,6 +1806,12 @@ class ChatService:
 
         if cents == 0:
             return "un sol" if soles == 1 else f"{soles} soles"
+        if cents == 50:
+            sol_text = "un sol" if soles == 1 else f"{soles} soles"
+            return f"{sol_text} cincuenta"
+        if cents == 1:
+            sol_text = "un sol" if soles == 1 else f"{soles} soles"
+            return f"{sol_text} con un céntimo"
         if soles == 1:
             return f"un sol con {cents} céntimos"
         return f"{soles} soles con {cents} céntimos"
@@ -1831,6 +1964,18 @@ class ChatService:
     # Pending-confirmation handler
     # ------------------------------------------------------------------
     @staticmethod
+    def _set_pending_action(db: Session, action: str, **values) -> None:
+        import json
+
+        pending = {"action": action, **values}
+        _PENDING.clear()
+        _PENDING.update(pending)
+        MemoryService.save_item(
+            db,
+            MemoryCreate(key="__pending_create__", value=json.dumps(pending)),
+        )
+
+    @staticmethod
     def _try_pending_confirmation(db: Session, text_n: str) -> str | None:
         """Execute or cancel a previously stored pending action."""
         global _PENDING
@@ -1838,32 +1983,160 @@ class ChatService:
         from app.models.entities import MemoryItem
 
         def _clear_pending_state() -> None:
-            try:
-                db.query(MemoryItem).filter_by(key="__pending_create__").delete()
-                db.commit()
-            except Exception:
-                try:
-                    db.rollback()
-                except Exception:
-                    pass
+            db.query(MemoryItem).filter_by(key="__pending_create__").delete()
+            db.commit()
             _PENDING.clear()
         
-        # Busca estado pendiente en DB first
+        item = db.query(MemoryItem).filter_by(key="__pending_create__").first()
         pending = None
-        try:
-            item = db.query(MemoryItem).filter_by(key="__pending_create__").first()
-            if item:
+        if item:
+            try:
                 pending = json.loads(item.value)
-        except:
-            pass
+            except (json.JSONDecodeError, TypeError):
+                logger.exception("Could not decode the pending chat action")
+                db.delete(item)
+                db.commit()
+                _PENDING.clear()
+                return "No pude recuperar la confirmación pendiente y no realicé cambios. Vuelve a indicarme qué deseas hacer."
         
-        # Fallback a memoria global
         if not pending:
             if not _PENDING:
                 return None
             pending = dict(_PENDING)
 
         action = pending.get("action")
+
+        if action == "purchase_price":
+            if ChatService._contains_any(text_n, ChatService.DENY_HINTS) or ChatService._contains_any(
+                text_n, ("omitir", "sin precio", "no se cuanto", "no sé cuánto")
+            ):
+                _clear_pending_state()
+                return "De acuerdo. La compra quedó registrada sin precio."
+
+            if ChatService._contains_any(
+                text_n,
+                ChatService.ACTION_ADD + ChatService.ACTION_BUY + ChatService.ACTION_CONSUME,
+            ):
+                _clear_pending_state()
+                return None
+
+            amount = ChatService._extract_followup_price(text_n)
+            if amount is None:
+                return (
+                    "No pude reconocer el precio. Dímelo, por ejemplo, como "
+                    "«un sol cincuenta», «S/ 1.50» o «50 céntimos». "
+                    "Si prefieres omitirlo, di «omitir»."
+                )
+
+            from app.models.entities import Purchase
+
+            purchase_id = pending.get("purchase_id")
+            purchase = db.query(Purchase).filter(Purchase.id == purchase_id).first()
+            if not purchase or purchase.quantity <= 0:
+                _clear_pending_state()
+                return "La compra quedó registrada, pero no pude encontrarla para guardar su precio."
+
+            amount_is_per_unit = ChatService._contains_any(
+                text_n, ("cada uno", "cada una", "por unidad", "por kilo", "por litro")
+            )
+            purchase.unit_price = amount if amount_is_per_unit else amount / purchase.quantity
+            db.commit()
+            product = ProductService.get_by_id(db, purchase.product_id)
+            if product:
+                ChatService._set_current_price_for_product(db, product, purchase.unit_price)
+
+            total_amount = purchase.unit_price * purchase.quantity
+            product_name = product.name if product else str(pending.get("product_name") or "el producto")
+            quantity_text = format_quantity_with_unit(
+                purchase.quantity,
+                product.unit if product else str(pending.get("unit") or "unidad"),
+            )
+            _clear_pending_state()
+            return (
+                f"Listo, registré el precio de {quantity_text} de {product_name}: "
+                f"{ChatService._fmt_money(total_amount)} en total."
+            )
+
+        if action == "update_unit_manual":
+            product_name = str(pending.get("product_name") or "el producto")
+            target_unit = str(pending.get("target_unit") or "").strip()
+            stage = str(pending.get("stage") or "confirm")
+
+            if ChatService._contains_any(text_n, ChatService.DENY_HINTS):
+                _clear_pending_state()
+                return f"De acuerdo. No cambié la unidad de {product_name}."
+
+            if ChatService._contains_any(
+                text_n,
+                ChatService.ACTION_ADD + ChatService.ACTION_BUY + ChatService.ACTION_CONSUME,
+            ):
+                _clear_pending_state()
+                return None
+
+            if stage == "confirm":
+                if not ChatService._contains_any(text_n, ChatService.CONFIRM_HINTS):
+                    return (
+                        f"¿Quieres cambiar manualmente la unidad de {product_name} a {target_unit}? "
+                        "Responde sí o no."
+                    )
+                pending["stage"] = "stock_current"
+                ChatService._set_pending_action(db, action, **{k: v for k, v in pending.items() if k != "action"})
+                return f"¿Qué stock actual de {product_name} deseas registrar en {target_unit}?"
+
+            quantity_match = ChatService._extract_qty_and_unit(text_n)
+            has_quantity = re.search(
+                r"\b(?:\d+(?:[.,]\d+)?|\d+\s*/\s*\d+|cero|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|medio|media|cuarto)\b",
+                text_n,
+            )
+            if not has_quantity:
+                return f"Dime una cantidad numérica en {target_unit}, por ejemplo: 2 {target_unit}."
+
+            if quantity_match:
+                quantity = quantity_match[0]
+                source_unit = quantity_match[1]
+                converted_quantity = ChatService._convert_qty_between_units(
+                    quantity, source_unit, target_unit
+                )
+                if converted_quantity is None:
+                    return (
+                        f"No puedo convertir esa cantidad de {source_unit} a {target_unit}. "
+                        f"Dime el número directamente en {target_unit}."
+                    )
+                quantity = converted_quantity
+            else:
+                quantity = ChatService._extract_qty(text_n, default=0.0)
+
+            if quantity < 0:
+                return "La cantidad no puede ser negativa. Dime una cantidad válida."
+
+            if stage == "stock_current":
+                pending["stock_current"] = quantity
+                pending["stage"] = "stock_minimum"
+                ChatService._set_pending_action(db, action, **{k: v for k, v in pending.items() if k != "action"})
+                return f"¿Qué stock mínimo deseas configurar para {product_name} en {target_unit}?"
+
+            product_id = pending.get("product_id")
+            product = ProductService.get_by_id(db, int(product_id)) if product_id else None
+            if not product:
+                _clear_pending_state()
+                return f"No encontré {product_name}; no apliqué el cambio de unidad."
+
+            stock_current = float(pending.get("stock_current", 0.0))
+            ProductService.update_product(
+                db,
+                product,
+                ProductUpdate(
+                    unit=target_unit,
+                    stock_current=stock_current,
+                    stock_minimum=quantity,
+                ),
+            )
+            _clear_pending_state()
+            return (
+                f"Listo. Cambié la unidad de {product.name} a {target_unit}. "
+                f"Stock actual: {format_quantity_with_unit(stock_current, target_unit)}; "
+                f"mínimo: {format_quantity_with_unit(quantity, target_unit)}."
+            )
 
         if action == "recipe_choose":
             if ChatService._contains_any(text_n, ChatService.DENY_HINTS):
@@ -2309,6 +2582,8 @@ class ChatService:
 
         if not name or not location:
             return "Entendí que quieres cambiar una ubicación, pero me faltó producto o lugar. Ejemplo: 'cambia la ubicación de leche a cocina'."
+        if re.fullmatch(ChatService.UNIT_PATTERN, ChatService._normalize(location)):
+            return None
 
         product = ChatService._find_product_flexible(db, name)
         if not product:
@@ -2561,7 +2836,11 @@ class ChatService:
             )
             reduced = re.sub(r"\b\d+\s*/\s*\d+\b", " ", reduced)
             reduced = re.sub(r"\b\d+(?:[.,]\d+)?\b", " ", reduced)
-            reduced = re.sub(r"\b(?:un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|medio|media|cuartos?|kilo|kilos|kg|gramo|gramos|g|tarro|tarros|unidad|unidades|docena|docenas|litro|litros|el|la|los|las|sol|soles|centimo|centimos|con|y|en|cincuenta|veinte|treinta|cuarenta|sesenta|setenta|ochenta|noventa)\b", " ", reduced)
+            reduced = re.sub(
+                rf"\b(?:un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|medio|media|cuartos?|{ChatService.UNIT_PATTERN}|el|la|los|las|sol|soles|centimo|centimos|con|y|en|cincuenta|veinte|treinta|cuarenta|sesenta|setenta|ochenta|noventa)\b",
+                " ",
+                reduced,
+            )
             name = ChatService._clean_candidate_name(reduced)
             if not name:
                 if consume:
@@ -2706,7 +2985,7 @@ class ChatService:
                 f"Te quedan {total_unit}."
             )
 
-        PurchaseService.register_purchase(
+        purchase = PurchaseService.register_purchase(
             db,
             product,
             PurchaseCreate(product_name=product.name, quantity=qty, unit_price=unit_price),
@@ -2714,6 +2993,29 @@ class ChatService:
         total_unit = format_quantity_with_unit(product.stock_current, unit)
         if unit_price is not None:
             ChatService._set_current_price_for_product(db, product, unit_price)
+        else:
+            try:
+                ChatService._set_pending_action(
+                    db,
+                    "purchase_price",
+                    purchase_id=purchase.id,
+                    product_name=product.name,
+                    unit=unit,
+                )
+            except Exception:
+                logger.exception("Could not save pending purchase-price prompt")
+                return (
+                    f"Registré la compra de {quantity_unit} de {product.name}; "
+                    f"ahora tienes {total_unit}. No pude guardar la pregunta del precio. "
+                    "Puedes registrarlo luego diciendo: «actualiza el precio de "
+                    f"{product.name} a S/ 1.50»."
+                )
+
+            return (
+                f"Compré {quantity_unit} de {product.name}. Ahora tienes {total_unit} en casa."
+                f"{weight_to_unit_note}\n¿Cuánto te costó en total? Puedes decir "
+                "«un sol cincuenta», «S/ 1.50» o «50 céntimos». Si quieres omitirlo, di «omitir»."
+            )
         if unit_price is not None:
             amount_str = ChatService._fmt_money(unit_price * qty)
             unit_price_str = ChatService._fmt_money(unit_price)

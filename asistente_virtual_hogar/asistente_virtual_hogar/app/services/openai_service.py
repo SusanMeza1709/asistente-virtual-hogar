@@ -36,7 +36,7 @@ class OpenAIService:
         )[:2000]
 
         allowed = (
-            "add_inventory, buy, consume, delete_inventory, update_location, "
+            "add_inventory, buy, consume, delete_inventory, update_location, update_unit, "
             "save_memory, inventory_query, shopping_list, expense_query, "
             "daily_summary, recipe, chat"
         )
@@ -44,6 +44,8 @@ class OpenAIService:
             "Eres el intérprete de un asistente doméstico peruano. Convierte el mensaje "
             "en JSON y usa una sola acción de esta lista: "
             f"{allowed}. No inventes cantidades; usa 1 si no se indicó. "
+            "update_unit requiere name y unit; interpreta sinónimos y unidades coloquiales "
+            "como kilos, gramos, litros, unidades, cajas o paquetes. "
             "Interpreta paráfrasis, sinónimos y formas coloquiales; no exijas que el usuario "
             "use una frase exacta. Para update_location, identifica el producto y el nuevo "
             "lugar solo si ambos están claros en el mensaje, y usa el nombre del inventario "
@@ -114,6 +116,12 @@ class OpenAIService:
             if location:
                 canonical = f"cambia la ubicacion de {name} a {location}"
                 return ChatService._try_update_location(db, ChatService._normalize(canonical))
+
+        if action == "update_unit" and name:
+            unit = str(parsed.get("unit") or "").strip(" ,.-")[:20]
+            if unit:
+                canonical = f"cambia la unidad de {name} a {unit}"
+                return ChatService._try_update_product_unit(db, ChatService._normalize(canonical))
 
         if action == "save_memory":
             key = str(parsed.get("memory_key") or "").strip(" ,.-")[:120]

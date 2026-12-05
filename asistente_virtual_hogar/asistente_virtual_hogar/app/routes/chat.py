@@ -40,6 +40,29 @@ def chat(payload: ChatMessage, db: Session = Depends(get_db)):
                 "frigorifico",
             ),
         )
+        unit_intent = ChatService._contains_any(
+            normalized_message,
+            (
+                "unidad",
+                "medida",
+                "kilo",
+                "kilogramo",
+                "gramo",
+                "litro",
+                "mililitro",
+                "docena",
+                "tarro",
+                "caja",
+                "paquete",
+                "bolsa",
+                "botella",
+                "lata",
+                "frasco",
+                "pieza",
+                "libra",
+                "onza",
+            ),
+        )
         unclear_reply = (
             local_reply.startswith("No te seguí del todo")
             or local_reply.startswith("No logré interpretar")
@@ -49,9 +72,13 @@ def chat(payload: ChatMessage, db: Session = Depends(get_db)):
             local_reply.startswith("No encontré")
             or local_reply.startswith("Entendí que quieres cambiar una ubicación")
         )
+        unresolved_unit = unit_intent and (
+            local_reply.startswith("No encontré")
+            or local_reply.startswith("Entendí que quieres cambiar la unidad")
+        )
         if (
             OpenAIService.available()
-            and (unclear_reply or unresolved_location)
+            and (unclear_reply or unresolved_location or unresolved_unit)
         ):
             ai_reply = OpenAIService.interpret(db, payload.message)
             if ai_reply:

@@ -1375,9 +1375,30 @@ class ChatService:
             return qty_with_unit
 
         candidate_n = ChatService._normalize(raw_candidate)
-        # Product names like "7 semillas" should not be treated as quantity 7.
-        if re.match(r"^\d+\b", candidate_n):
-            return 0.0, None
+        numeric = re.match(r"^\s*(?P<qty>\d+(?:[.,]\d+)?)\b", candidate_n)
+        if numeric:
+            return float(numeric.group("qty").replace(",", ".")), None
+
+        word_numbers = {
+            "un": 1,
+            "uno": 1,
+            "una": 1,
+            "dos": 2,
+            "tres": 3,
+            "cuatro": 4,
+            "cinco": 5,
+            "seis": 6,
+            "siete": 7,
+            "ocho": 8,
+            "nueve": 9,
+            "diez": 10,
+        }
+        word_numeric = re.match(
+            r"^\s*(?P<qty>un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b",
+            candidate_n,
+        )
+        if word_numeric:
+            return float(word_numbers[word_numeric.group("qty")]), None
         return 0.0, None
 
     @staticmethod
@@ -2760,6 +2781,12 @@ class ChatService:
 
         raw_candidate = match.group("name")
         qty, input_unit = ChatService._extract_add_qty_and_unit(text_n, raw_candidate)
+        raw_candidate = re.sub(
+            r"^\s*(?:\d+(?:[.,]\d+)?|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+",
+            "",
+            raw_candidate,
+            flags=re.IGNORECASE,
+        )
         name = ChatService._clean_candidate_name(raw_candidate).title()
         if not name:
             return "Entendí que quieres agregar algo, pero no capté el nombre. ¿Puedes repetirlo?"

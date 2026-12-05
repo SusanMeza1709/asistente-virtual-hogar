@@ -116,9 +116,11 @@ Puedes consultar por categoría y ubicación, por ejemplo: «¿Qué frutas tengo
 
 La unidad de compra y la unidad de inventario son independientes. Un producto puede tener varias presentaciones de compra, cada una con su propio factor de conversión. Los factores fijos se aplican automáticamente. Si el catálogo marca el contenido como variable, el chat pregunta cuánto trae el empaque; guarda la respuesta y pide confirmación antes de reutilizarla en otra compra.
 
-Puedes enseñarle vocabulario de tu hogar con frases como «cuando diga manzanita, me refiero a manzana roja» o «cuando diga hielera, me refiero a refrigerador». Guarda la equivalencia y la aplica en mensajes posteriores para interpretar nombres de productos, acciones, unidades o ubicaciones. Si vuelves a enseñar la misma palabra con otro significado, actualiza lo aprendido. El asistente no inventa equivalencias: las aprende de una instrucción explícita.
+Puedes enseñarle vocabulario de tu hogar con frases como «cuando diga manzanita, me refiero a manzana roja» o «cuando diga hielera, me refiero a refrigerador». Guarda la equivalencia y la aplica en mensajes posteriores para interpretar nombres de productos, acciones, unidades o ubicaciones. Si vuelves a enseñar la misma palabra con otro significado, actualiza lo aprendido.
 
-OpenAI no se reentrena automáticamente con cada conversación. El vocabulario aprendido se aplica localmente antes de interpretar el mensaje; si se necesita OpenAI, recibe el mensaje ya normalizado, además del inventario, las unidades y factores guardados, las memorias explícitas y las entradas relevantes del catálogo. Las equivalencias se conservan en la base de datos para futuras conversaciones.
+Con `OPENAI_API_KEY` configurada, el fallback también puede aprender automáticamente equivalencias nuevas cuando el mensaje las permite inferir con alta confianza y apuntan a productos, categorías, acciones, unidades o ubicaciones conocidas. Las propuestas se validan antes de guardarse; no se reemplazan equivalencias existentes ni se aceptan destinos desconocidos o de baja confianza. Sin la clave, sigue disponible la enseñanza explícita, pero no la inferencia automática.
+
+OpenAI no se reentrena automáticamente con cada conversación. El vocabulario aprendido se aplica localmente antes de interpretar mensajes futuros; si se necesita OpenAI, recibe el mensaje ya normalizado, además del inventario, las unidades y factores guardados, las memorias explícitas y las entradas relevantes del catálogo. Las equivalencias se conservan en la base de datos para futuras conversaciones.
 
 Ejemplo de producto con más de una presentación de compra:
 

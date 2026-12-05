@@ -2179,6 +2179,43 @@ class ChatService:
         )
 
     @staticmethod
+    def _clear_pending_create_for_alias(db: Session, alias: str) -> bool:
+        import json
+
+        from app.models.entities import MemoryItem
+
+        normalized_alias = UserVocabularyService.normalize_phrase(alias)
+        item = db.query(MemoryItem).filter_by(key="__pending_create__").first()
+        pending = None
+        if item:
+            try:
+                pending = json.loads(item.value)
+            except (json.JSONDecodeError, TypeError):
+                logger.exception("Could not decode the pending chat action")
+                return False
+        elif _PENDING:
+            pending = dict(_PENDING)
+
+        if (
+            not pending
+            or pending.get("action") != "create_product"
+            or UserVocabularyService.normalize_phrase(str(pending.get("name") or ""))
+            != normalized_alias
+        ):
+            return False
+
+        if item:
+            db.delete(item)
+            db.commit()
+        if (
+            _PENDING.get("action") == "create_product"
+            and UserVocabularyService.normalize_phrase(str(_PENDING.get("name") or ""))
+            == normalized_alias
+        ):
+            _PENDING.clear()
+        return True
+
+    @staticmethod
     def _try_pending_confirmation(db: Session, text_n: str) -> str | None:
         """Execute or cancel a previously stored pending action."""
         global _PENDING

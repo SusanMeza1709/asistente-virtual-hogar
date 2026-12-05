@@ -68,10 +68,25 @@ def chat(payload: ChatMessage, db: Session = Depends(get_db)):
                 "onza",
             ),
         )
+        product_action_intent = ChatService._contains_any(
+            normalized_message,
+            ChatService.ACTION_ADD + ChatService.ACTION_BUY + ChatService.ACTION_CONSUME,
+        )
         unclear_reply = (
             local_reply.startswith("No te seguí del todo")
             or local_reply.startswith("No logré interpretar")
             or local_reply.startswith("No te entendí bien")
+        )
+        unresolved_product = product_action_intent and local_reply.startswith(
+            ("No tengo ", "No encontré ")
+        )
+        pending_create_interrupted_command = (
+            product_action_intent
+            and local_reply.startswith("Antes de seguir:")
+            and not ChatService._contains_any(
+                normalized_message,
+                ("si", "no", "cancelar", "cancela", "confirmar", "confirmo"),
+            )
         )
         unresolved_location = location_intent and (
             local_reply.startswith("No encontré")
@@ -83,7 +98,13 @@ def chat(payload: ChatMessage, db: Session = Depends(get_db)):
         )
         if (
             OpenAIService.available()
-            and (unclear_reply or unresolved_location or unresolved_unit)
+            and (
+                unclear_reply
+                or unresolved_product
+                or pending_create_interrupted_command
+                or unresolved_location
+                or unresolved_unit
+            )
         ):
             ai_reply = OpenAIService.interpret(db, interpreted_message)
             if ai_reply:

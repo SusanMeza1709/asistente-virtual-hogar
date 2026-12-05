@@ -1,6 +1,8 @@
 import json
 import logging
+import math
 import os
+import re
 import urllib.request
 
 from sqlalchemy.orm import Session
@@ -9,15 +11,169 @@ from app.models.schemas import MemoryCreate
 from app.services.catalog_service import ProductCatalogService
 from app.services.memory_service import MemoryService
 from app.services.product_service import ProductService
+from app.services.user_vocabulary_service import UserVocabularyService
 from app.utils.quantity_format import format_quantity_with_unit
 
 logger = logging.getLogger(__name__)
 
 
 class OpenAIService:
+    AUTO_LEARN_CONFIDENCE_THRESHOLD = 0.9
+    AUTO_LEARN_STOPWORDS = {
+        "a",
+        "al",
+        "con",
+        "de",
+        "del",
+        "el",
+        "ella",
+        "en",
+        "es",
+        "la",
+        "las",
+        "lo",
+        "los",
+        "me",
+        "mi",
+        "para",
+        "por",
+        "que",
+        "se",
+        "si",
+        "su",
+        "tu",
+        "un",
+        "una",
+        "y",
+    }
+
     @staticmethod
     def available() -> bool:
         return bool((os.getenv("OPENAI_API_KEY") or "").strip())
+
+    @staticmethod
+    def _learn_aliases_from_response(
+        db: Session,
+        message: str,
+        suggestions: object,
+    ) -> dict[str, str]:
+        if not isinstance(suggestions, list):
+            return {}
+
+        from app.services.chat_service import ChatService
+
+        normalize = UserVocabularyService.normalize_phrase
+        products = ProductService.list_products(db)
+        product_names = {normalize(product.name) for product in products}
+        category_names = {
+            normalize(product.category)
+            for product in products
+            if product.category
+        }
+        location_names = {
+            normalize(product.location)
+            for product in products
+            if product.location
+        }
+        unit_names = {
+            normalize(unit)
+            for product in products
+            for unit in (product.unit, product.purchase_unit)
+            if unit
+        }
+        unit_names.update(
+            normalize(option.unit)
+            for product in products
+            for option in product.purchase_units
+        )
+        action_names = {
+            normalize(value)
+            for action_group in (
+                ChatService.ACTION_ADD,
+                ChatService.ACTION_BUY,
+                ChatService.ACTION_CONSUME,
+            )
+            for value in action_group
+        }
+        action_names.update(
+            normalize(value)
+            for value in ChatService.INTENT_TOKEN_ALIASES.values()
+        )
+        allowed_meanings = (
+            product_names
+            | category_names
+            | action_names
+            | location_names
+            | unit_names
+            | {
+                "refrigerador",
+                "congelador",
+                "cocina",
+                "despensa",
+                "alacena",
+                "kilo",
+                "gramo",
+                "litro",
+                "mililitro",
+                "unidad",
+                "docena",
+                "tarro",
+                "caja",
+                "paquete",
+                "bolsa",
+                "botella",
+                "lata",
+                "frasco",
+                "pieza",
+                "libra",
+                "onza",
+            }
+        )
+        normalized_message = normalize(message)
+        existing_aliases = UserVocabularyService.list_aliases(db)
+        learned: dict[str, str] = {}
+
+        for suggestion in suggestions[:3]:
+            if not isinstance(suggestion, dict):
+                continue
+            alias = normalize(str(suggestion.get("alias") or ""))
+            meaning = normalize(str(suggestion.get("meaning") or ""))
+            confidence_value = suggestion.get("confidence")
+            if isinstance(confidence_value, bool):
+                continue
+            try:
+                confidence = float(confidence_value)
+            except (TypeError, ValueError):
+                continue
+
+            if (
+                not alias
+                or not meaning
+                or alias == meaning
+                or len(alias) < 2
+                or all(
+                    word in OpenAIService.AUTO_LEARN_STOPWORDS
+                    for word in alias.split()
+                )
+                or re.search(r"\d", alias)
+                or alias in product_names
+                or alias in existing_aliases
+                or meaning not in allowed_meanings
+                or not math.isfinite(confidence)
+                or not (
+                    OpenAIService.AUTO_LEARN_CONFIDENCE_THRESHOLD
+                    <= confidence
+                    <= 1
+                )
+                or not re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", normalized_message)
+            ):
+                continue
+
+            UserVocabularyService.learn(db, alias, meaning)
+            learned[alias] = meaning
+            existing_aliases[alias] = meaning
+
+        return learned
 
     @staticmethod
     def interpret(db: Session, message: str) -> str | None:
@@ -80,8 +236,14 @@ class OpenAIService:
             "Para add_inventory, buy y consume extrae name y quantity. buy registra una compra; "
             "consume descuenta stock. update_location requiere name y location. "
             "save_memory requiere memory_key y memory_value. Para chat usa answer. "
+            "También puedes proponer hasta 3 equivalencias nuevas en learned_aliases cuando el "
+            "mensaje permita inferir con alta confianza que una palabra o frase del usuario se "
+            "refiere a un producto, categoría, acción, unidad o ubicación conocida. Usa alias "
+            "exactamente como aparece en el mensaje y meaning como el nombre canónico existente. "
+            "No infieras por mera coocurrencia ni inventes significados; si hay duda, devuelve []. "
+            "Cada entrada debe tener alias, meaning y confidence entre 0 y 1. "
             "Responde exclusivamente JSON válido con: action, name, quantity, unit, "
-            "unit_price, location, memory_key, memory_value, answer."
+            "unit_price, location, memory_key, memory_value, answer, learned_aliases."
         )
         payload = {
             "model": (os.getenv("OPENAI_MODEL") or "gpt-4o-mini").strip(),
@@ -117,6 +279,27 @@ class OpenAIService:
 
         action = str(parsed.get("action") or "chat").strip().lower()
         name = str(parsed.get("name") or "").strip(" ,.-")[:120]
+        learned_aliases = OpenAIService._learn_aliases_from_response(
+            db,
+            message,
+            parsed.get("learned_aliases"),
+        )
+        name = UserVocabularyService.apply_to_text(db, name)
+
+        if action in {
+            "add_inventory",
+            "buy",
+            "consume",
+            "delete_inventory",
+            "update_location",
+            "update_unit",
+        } and name:
+            canonical_name = UserVocabularyService.normalize_phrase(name)
+            if ChatService._find_product_exact(db, name):
+                for alias, meaning in learned_aliases.items():
+                    if meaning == canonical_name:
+                        ChatService._clear_pending_create_for_alias(db, alias)
+
         try:
             quantity = max(1.0, min(float(parsed.get("quantity") or 1), 1_000_000.0))
         except (TypeError, ValueError):

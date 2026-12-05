@@ -1855,6 +1855,33 @@ class ChatService:
         return cleaned
 
     @staticmethod
+    def _product_name_token_variants(token: str) -> set[str]:
+        variants = {token}
+        if token.endswith("ces"):
+            variants.add(token[:-3] + "z")
+        if token.endswith("es"):
+            variants.add(token[:-2])
+        if len(token) > 2 and token.endswith("s"):
+            variants.add(token[:-1])
+        if token.endswith("z"):
+            variants.add(token[:-1] + "ces")
+        elif token.endswith(("a", "e", "i", "o", "u")):
+            variants.add(token + "s")
+        elif len(token) > 2:
+            variants.add(token + "es")
+        return variants
+
+    @staticmethod
+    def _product_names_match(left: str, right: str) -> bool:
+        left_tokens = ChatService._normalize(left).split()
+        right_tokens = ChatService._normalize(right).split()
+        return len(left_tokens) == len(right_tokens) and all(
+            ChatService._product_name_token_variants(left_token)
+            & ChatService._product_name_token_variants(right_token)
+            for left_token, right_token in zip(left_tokens, right_tokens)
+        )
+
+    @staticmethod
     def _find_product_flexible(db: Session, raw_name: str):
         direct = ProductService.get_by_name(db, raw_name)
         if direct:
@@ -1877,6 +1904,20 @@ class ChatService:
 
         if normalized_target in by_normalized:
             return by_normalized[normalized_target]
+
+        inflected_matches = [
+            item
+            for key, item in by_normalized.items()
+            if ChatService._product_names_match(normalized_target, key)
+        ]
+        if inflected_matches:
+            inflected_matches.sort(
+                key=lambda product: SequenceMatcher(
+                    None, normalized_target, ChatService._normalize(product.name)
+                ).ratio(),
+                reverse=True,
+            )
+            return inflected_matches[0]
 
         # Only match when the search term is a prefix of the product name or vice versa.
         # This prevents e.g. "canela" (6 chars) from matching "Te Canela Y Clavo" because
@@ -1907,19 +1948,20 @@ class ChatService:
         if not normalized_target:
             return None
 
-        exact_variants = {normalized_target}
-        # Accept light singular/plural variations without enabling fuzzy matches.
-        if len(normalized_target) > 3 and normalized_target.endswith("s"):
-            exact_variants.add(normalized_target[:-1])
-        if len(normalized_target) > 4 and normalized_target.endswith("es"):
-            exact_variants.add(normalized_target[:-2])
-
         products = ProductService.list_products(db)
-        for product in products:
-            key = ChatService._normalize(product.name)
-            if key in exact_variants:
-                return product
-        return None
+        matches = [
+            product
+            for product in products
+            if ChatService._product_names_match(normalized_target, product.name)
+        ]
+        if not matches:
+            return None
+        return max(
+            matches,
+            key=lambda product: SequenceMatcher(
+                None, normalized_target, ChatService._normalize(product.name)
+            ).ratio(),
+        )
 
     @staticmethod
     def _find_product_with_unit_preference(db: Session, raw_name: str, preferred_unit: str | None):
@@ -1929,19 +1971,13 @@ class ChatService:
         if not normalized_target or not pref:
             return ChatService._find_product_exact(db, raw_name)
 
-        exact_variants = {normalized_target}
-        if len(normalized_target) > 3 and normalized_target.endswith("s"):
-            exact_variants.add(normalized_target[:-1])
-        if len(normalized_target) > 4 and normalized_target.endswith("es"):
-            exact_variants.add(normalized_target[:-2])
-
         products = ProductService.list_products(db)
         candidates = []
         for product in products:
             key = ChatService._normalize(product.name)
             if not key:
                 continue
-            if key in exact_variants:
+            if ChatService._product_names_match(normalized_target, key):
                 candidates.append(product)
 
         if not candidates:

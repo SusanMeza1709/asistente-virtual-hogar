@@ -20,6 +20,7 @@ from app.services.memory_service import MemoryService
 from app.services.product_service import ProductService
 from app.services.purchase_service import PurchaseService
 from app.services.whatsapp_service import WhatsAppService
+from app.utils.quantity_format import format_quantity_with_unit, format_unit
 
 # ---------------------------------------------------------------------------
 # Pending-action state (single-user home assistant — in-memory is fine)
@@ -2045,9 +2046,9 @@ class ChatService:
                             InventoryService.increase_stock(db, existing, qty)
                             _clear_pending_state()
                             return (
-                                f"{existing.name} ya existía. Sumé {ChatService._fmt_num(qty)} {existing.unit}. "
-                                f"Antes tenías {ChatService._fmt_num(before)} y ahora tienes "
-                                f"{ChatService._fmt_num(existing.stock_current)} {existing.unit}."
+                                f"{existing.name} ya existía. Sumé {format_quantity_with_unit(qty, existing.unit)}. "
+                                f"Antes tenías {format_quantity_with_unit(before, existing.unit)} y ahora tienes "
+                                f"{format_quantity_with_unit(existing.stock_current, existing.unit)}."
                             )
 
                         _clear_pending_state()
@@ -2078,9 +2079,9 @@ class ChatService:
                                 _clear_pending_state()
                                 return (
                                     f"{existing_after_conflict.name} ya existía. "
-                                    f"Sumé {ChatService._fmt_num(qty)} {existing_after_conflict.unit}. "
-                                    f"Antes tenías {ChatService._fmt_num(before)} y ahora tienes "
-                                    f"{ChatService._fmt_num(existing_after_conflict.stock_current)} {existing_after_conflict.unit}."
+                                    f"Sumé {format_quantity_with_unit(qty, existing_after_conflict.unit)}. "
+                                    f"Antes tenías {format_quantity_with_unit(before, existing_after_conflict.unit)} y ahora tienes "
+                                    f"{format_quantity_with_unit(existing_after_conflict.stock_current, existing_after_conflict.unit)}."
                                 )
                             _clear_pending_state()
                             return (
@@ -2091,11 +2092,10 @@ class ChatService:
 
                     _clear_pending_state()
 
-                    stock_str = ChatService._fmt_num(created.stock_current)
                     if qty > 0:
                         return (
                             f"¡Listo! Agregué {created.name} al inventario "
-                            f"con {stock_str} {created.unit} de entrada."
+                            f"con {format_quantity_with_unit(created.stock_current, created.unit)} de entrada."
                         )
                     return (
                         f"¡Listo! Creé {created.name} en el inventario. "
@@ -2594,8 +2594,9 @@ class ChatService:
                     qty_for_default_unit = float(piece_count)
                     input_unit = "unidad"
             if qty_for_default_unit is None:
+                input_quantity = format_quantity_with_unit(qty, input_unit) if input_unit else ChatService._fmt_num(qty)
                 return (
-                    f"No pude convertir {ChatService._fmt_num(qty)} {input_unit or ''} a la unidad de {name}. "
+                    f"No pude convertir {input_quantity} a la unidad de {name}. "
                     "Prueba con otra unidad o dime la compra en su unidad habitual."
                 )
 
@@ -2603,7 +2604,8 @@ class ChatService:
             if consume:
                 return (
                     f"No encontré '{name}' en el inventario. "
-                    f"¿Quieres que lo registre? Dímelo con: 'agrega {name} {ChatService._fmt_num(qty)} {inferred_unit}'."
+                    f"¿Quieres que lo registre? Dímelo con: 'agrega {name} "
+                    f"{format_quantity_with_unit(qty, inferred_unit)}'."
                 )
 
             product = ProductService.create_product(
@@ -2634,12 +2636,14 @@ class ChatService:
                         total_paid = unit_price * qty
                         unit_price = round(total_paid / piece_count, 4)
                         weight_to_unit_note = (
-                            f" ({ChatService._fmt_num(qty)} {input_unit} → "
-                            f"{piece_count} unidades a {ChatService._fmt_num(unit_price)} c/u)"
+                            f" ({format_quantity_with_unit(qty, input_unit)} → "
+                            f"{format_quantity_with_unit(piece_count, 'unidad')} "
+                            f"a {ChatService._fmt_num(unit_price)} c/u)"
                         )
                     else:
                         weight_to_unit_note = (
-                            f" ({ChatService._fmt_num(qty)} {input_unit} → {piece_count} unidades)"
+                            f" ({format_quantity_with_unit(qty, input_unit)} → "
+                            f"{format_quantity_with_unit(piece_count, 'unidad')})"
                         )
                     qty = float(piece_count)
                     input_unit = "unidad"
@@ -2656,14 +2660,16 @@ class ChatService:
                     total_paid = unit_price * qty
                     unit_price = round(total_paid / piece_count, 4)
                     weight_to_unit_note = (
-                        f" ({ChatService._fmt_num(qty)} {input_unit or 'kilo'} → "
-                        f"{piece_count} unidades a {ChatService._fmt_num(unit_price)} c/u). "
+                        f" ({format_quantity_with_unit(qty, input_unit or 'kilo')} → "
+                        f"{format_quantity_with_unit(piece_count, 'unidad')} "
+                        f"a {ChatService._fmt_num(unit_price)} c/u). "
                         f"Cambié el producto de kilo a unidades."
                     )
                 else:
                     weight_to_unit_note = (
-                        f" ({ChatService._fmt_num(qty)} {input_unit or 'kilo'} → "
-                        f"{piece_count} unidades). Cambié el producto de kilo a unidades."
+                        f" ({format_quantity_with_unit(qty, input_unit or 'kilo')} → "
+                        f"{format_quantity_with_unit(piece_count, 'unidad')}). "
+                        "Cambié el producto de kilo a unidades."
                     )
                 ProductService.update_product(
                     db, product, ProductUpdate(unit="unidad", stock_current=existing_units)
@@ -2675,13 +2681,15 @@ class ChatService:
         qty_for_product_unit = ChatService._convert_qty_between_units(qty, input_unit, product.unit)
         if qty_for_product_unit is None:
             return (
-                f"No pude convertir {ChatService._fmt_num(qty)} {input_unit or ''} a {product.unit} para {product.name}. "
+                f"No pude convertir {format_quantity_with_unit(qty, input_unit or product.unit)} "
+                f"a {format_unit(product.unit, 1)} para {product.name}. "
                 "Dímelo en la misma unidad del producto o en una equivalente."
             )
         qty = qty_for_product_unit
 
-        qty_str = ChatService._fmt_num(qty)
         unit = product.unit
+        quantity_unit = format_quantity_with_unit(qty, unit)
+        singular_unit = format_unit(unit, 1)
 
         if consume:
             try:
@@ -2692,10 +2700,10 @@ class ChatService:
                 )
             except ValueError as exc:
                 return str(exc)
-            remaining = ChatService._fmt_num(product.stock_current)
+            total_unit = format_quantity_with_unit(product.stock_current, unit)
             return (
-                f"Anotado. Gasté {qty_str} {unit} de {product.name}. "
-                f"Te quedan {remaining} {unit}."
+                f"Anotado. Gasté {quantity_unit} de {product.name}. "
+                f"Te quedan {total_unit}."
             )
 
         PurchaseService.register_purchase(
@@ -2703,27 +2711,27 @@ class ChatService:
             product,
             PurchaseCreate(product_name=product.name, quantity=qty, unit_price=unit_price),
         )
+        total_unit = format_quantity_with_unit(product.stock_current, unit)
         if unit_price is not None:
             ChatService._set_current_price_for_product(db, product, unit_price)
-        total = ChatService._fmt_num(product.stock_current)
         if unit_price is not None:
             amount_str = ChatService._fmt_money(unit_price * qty)
             unit_price_str = ChatService._fmt_money(unit_price)
             if inferred_total_price:
                 return (
-                    f"Compré {qty_str} {unit} de {product.name}. "
-                    f"Total lote: {amount_str}. Equivale a {unit_price_str} por {unit}. "
-                    f"Ahora tienes {total} {unit} en casa."
+                    f"Compré {quantity_unit} de {product.name}. "
+                    f"Total lote: {amount_str}. Equivale a {unit_price_str} por {singular_unit}. "
+                    f"Ahora tienes {total_unit} en casa."
                     + weight_to_unit_note
                 )
             return (
-                f"Compré {qty_str} {unit} de {product.name} a {unit_price_str} por {unit}. "
-                f"Gasto registrado: {amount_str}. Ahora tienes {total} {unit} en casa."
+                f"Compré {quantity_unit} de {product.name} a {unit_price_str} por {singular_unit}. "
+                f"Gasto registrado: {amount_str}. Ahora tienes {total_unit} en casa."
                 + weight_to_unit_note
             )
         return (
-            f"Compré {qty_str} {unit} de {product.name}. "
-            f"Ahora tienes {total} {unit} en casa."
+            f"Compré {quantity_unit} de {product.name}. "
+            f"Ahora tienes {total_unit} en casa."
             + weight_to_unit_note
         )
 
@@ -2762,7 +2770,7 @@ class ChatService:
                     expiration_date=expiration,
                 ),
             )
-            return f"Listo. Creé {created.name} con stock {ChatService._fmt_num(created.stock_current)} {created.unit}."
+            return f"Listo. Creé {created.name} con stock {format_quantity_with_unit(created.stock_current, created.unit)}."
 
         # ── Natural language ─────────────────────────────────────────
         if not ChatService._contains_any(text_n, ChatService.ACTION_ADD):
@@ -2808,17 +2816,17 @@ class ChatService:
             converted_add_qty = ChatService._convert_qty_between_units(add_qty, input_unit, existing.unit)
             if converted_add_qty is None:
                 return (
-                    f"No pude convertir {ChatService._fmt_num(add_qty)} {input_unit or ''} a {existing.unit} para {existing.name}."
+                    f"No pude convertir {format_quantity_with_unit(add_qty, input_unit or existing.unit)} "
+                    f"a {format_unit(existing.unit, 1)} para {existing.name}."
                 )
             add_qty = converted_add_qty
             before = existing.stock_current
             InventoryService.increase_stock(db, existing, add_qty)
-            after = ChatService._fmt_num(existing.stock_current)
-            qty_str = ChatService._fmt_num(add_qty)
             unit = existing.unit
             return (
-                f"Sumé {qty_str} {unit} de {existing.name} al inventario. "
-                f"Antes tenías {ChatService._fmt_num(before)} y ahora tienes {after} {unit}."
+                f"Sumé {format_quantity_with_unit(add_qty, unit)} de {existing.name} al inventario. "
+                f"Antes tenías {format_quantity_with_unit(before, unit)} y ahora tienes "
+                f"{format_quantity_with_unit(existing.stock_current, unit)}."
             )
 
         # ── Product DOES NOT EXIST → ask confirmation ─────────────────
@@ -2848,7 +2856,11 @@ class ChatService:
         except Exception as e:
             print(f"Warning: Could not save pending state to DB: {e}")
 
-        qty_hint = f" con {ChatService._fmt_num(qty_for_new_unit)} {inferred_unit} de entrada" if qty_for_new_unit > 0 else ""
+        qty_hint = (
+            f" con {format_quantity_with_unit(qty_for_new_unit, inferred_unit)} de entrada"
+            if qty_for_new_unit > 0
+            else ""
+        )
         return (
             f"No tengo {name} en el inventario. "
             f"¿Quieres que lo cree{qty_hint}? Dime sí o no."
@@ -2889,7 +2901,8 @@ class ChatService:
                 )
 
             return (
-                f"El último precio registrado de {product.name} es {ChatService._fmt_money(latest.unit_price)} por {product.unit}."
+                f"El último precio registrado de {product.name} es "
+                f"{ChatService._fmt_money(latest.unit_price)} por {format_unit(product.unit, 1)}."
             )
 
         for pattern in current_price_patterns:
@@ -2914,7 +2927,8 @@ class ChatService:
                         f"(equivale a {half_kilo} por 1/2 kilo)."
                     )
                 return (
-                    f"El precio actual de {product.name} es {ChatService._fmt_money(current_price)} por {product.unit}."
+                    f"El precio actual de {product.name} es "
+                    f"{ChatService._fmt_money(current_price)} por {format_unit(product.unit, 1)}."
                 )
 
             latest = PurchaseService.get_latest_purchase_for_product(db, product)
@@ -2930,7 +2944,8 @@ class ChatService:
                     f"(equivale a {half_kilo} por 1/2 kilo)."
                 )
             return (
-                f"El precio actual de {product.name} es {ChatService._fmt_money(latest.unit_price)} por {product.unit}."
+                f"El precio actual de {product.name} es "
+                f"{ChatService._fmt_money(latest.unit_price)} por {format_unit(product.unit, 1)}."
             )
 
         if re.search(r"(?:producto\s+)?(?:que\s+)?cuesta\s+mas|más\s+caro|mas\s+caro", text_n):
@@ -2940,7 +2955,7 @@ class ChatService:
             product, unit_price = result
             return (
                 f"Por último precio registrado, el producto que cuesta más es {product.name}: "
-                f"{ChatService._fmt_money(unit_price)} por {product.unit}."
+                f"{ChatService._fmt_money(unit_price)} por {format_unit(product.unit, 1)}."
             )
 
         return None
@@ -3013,15 +3028,19 @@ class ChatService:
         if previous_price is None:
             if created_reference:
                 return (
-                    f"Listo. Registré el precio de {product.name} en {new_price_str} por {product.unit} "
+                    f"Listo. Registré el precio de {product.name} en {new_price_str} "
+                    f"por {format_unit(product.unit, 1)} "
                     "sin mover el stock."
                 )
-            return f"Listo. Guardé el primer precio de {product.name}: {new_price_str} por {product.unit}."
+            return (
+                f"Listo. Guardé el primer precio de {product.name}: {new_price_str} "
+                f"por {format_unit(product.unit, 1)}."
+            )
 
         old_price_str = ChatService._fmt_money(previous_price)
         return (
             f"Listo. Actualicé el precio de {product.name}: antes {old_price_str}, ahora {new_price_str} "
-            f"por {product.unit} (stock sin cambios)."
+            f"por {format_unit(product.unit, 1)} (stock sin cambios)."
         )
 
     @staticmethod
@@ -3049,12 +3068,11 @@ class ChatService:
             if not product:
                 return f"No encontré '{name}' en el inventario para revisar su stock."
 
-            current = ChatService._fmt_num(product.stock_current)
-            minimum = ChatService._fmt_num(product.stock_minimum)
             location = product.location or "sin ubicación"
             return (
-                f"Stock de {product.name}: {current} {product.unit}. "
-                f"Mínimo: {minimum} {product.unit}. Ubicación: {location}."
+                f"Stock de {product.name}: {format_quantity_with_unit(product.stock_current, product.unit)}. "
+                f"Mínimo: {format_quantity_with_unit(product.stock_minimum, product.unit)}. "
+                f"Ubicación: {location}."
             )
 
         return None
@@ -3083,7 +3101,10 @@ class ChatService:
         if not missing:
             return "Buenísimo: no tienes productos sin ubicación."
 
-        lines = [f"- {product.name}: {ChatService._fmt_num(product.stock_current)} {product.unit}" for product in missing]
+        lines = [
+            f"- {product.name}: {format_quantity_with_unit(product.stock_current, product.unit)}"
+            for product in missing
+        ]
         missing_count = len(missing)
         if missing_count == 1:
             header = "Este producto está sin ubicación:\n"
@@ -3115,7 +3136,7 @@ class ChatService:
             return "¡Genial! Todos tus productos tienen stock disponible."
 
         lines = [
-            f"- {p.name}: 0 {p.unit} ({p.location or 'sin ubicación'})"
+            f"- {p.name}: {format_quantity_with_unit(0, p.unit)} ({p.location or 'sin ubicación'})"
             for p in empty
         ]
         empty_count = len(empty)
@@ -3167,7 +3188,8 @@ class ChatService:
                     status_hint = f" [{ChatService._format_days(days_until_expiration)}]"
 
             lines.append(
-                f"- {product.name}: {ChatService._fmt_num(product.stock_current)} {product.unit} ({product.location or 'sin ubicación'}){status_hint}"
+                f"- {product.name}: {format_quantity_with_unit(product.stock_current, product.unit)} "
+                f"({product.location or 'sin ubicación'}){status_hint}"
             )
         intro = ChatService._tone_pick(
             db,
@@ -3219,7 +3241,8 @@ class ChatService:
             return "Tu lista de compras está vacía por ahora. Vas muy bien con el stock."
 
         lines = [
-            f"- {item.product_name}: compra al menos {ChatService._fmt_num(item.needed_quantity)} {item.unit}"
+            f"- {item.product_name}: compra al menos "
+            f"{format_quantity_with_unit(item.needed_quantity, item.unit)}"
             for item in alerts.shopping_list
         ]
         return "Te armé esta lista de compras:\n" + "\n".join(lines)
@@ -3233,7 +3256,9 @@ class ChatService:
             lines.append("- Sin faltantes por ahora")
         else:
             for item in alerts.shopping_list:
-                lines.append(f"- {item.product_name}: {ChatService._fmt_num(item.needed_quantity)} {item.unit}")
+                lines.append(
+                    f"- {item.product_name}: {format_quantity_with_unit(item.needed_quantity, item.unit)}"
+                )
 
         return "\n".join(lines)
 
@@ -5686,8 +5711,9 @@ class ChatService:
             if alerts.low_stock:
                 chunks.append(
                     "Stock bajo:\n" + "\n".join(
-                        f"- {item.product_name}: te quedan {ChatService._fmt_num(item.current_stock)} "
-                        f"y el mínimo es {ChatService._fmt_num(item.minimum_stock)} {item.unit}"
+                        f"- {item.product_name}: te quedan "
+                        f"{format_quantity_with_unit(item.current_stock, item.unit)} "
+                        f"y el mínimo es {format_quantity_with_unit(item.minimum_stock, item.unit)}"
                         for item in alerts.low_stock
                     )
                 )

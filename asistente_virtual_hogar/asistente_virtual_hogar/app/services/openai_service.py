@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.models.schemas import MemoryCreate
 from app.services.memory_service import MemoryService
 from app.services.product_service import ProductService
+from app.utils.quantity_format import format_quantity_with_unit
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class OpenAIService:
         from app.services.chat_service import ChatService
 
         products = ", ".join(
-            f"{product.name} ({ChatService._fmt_num(product.stock_current)} {product.unit})"
+            f"{product.name} ({format_quantity_with_unit(product.stock_current, product.unit)})"
             for product in ProductService.list_products(db)
         )[:3000]
         memories = "\n".join(

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.services.alert_service import AlertService
 from app.services.product_service import ProductService
 from app.services.purchase_service import PurchaseService
+from app.utils.quantity_format import format_quantity_with_unit
 
 
 class DashboardService:
@@ -129,7 +130,7 @@ class DashboardService:
         chart_values = [round(amount, 2) for _, amount in top_spend]
 
         inventory_lines = [
-            f"{product.name}: {DashboardService._fmt_number(product.stock_current)} {product.unit}"
+            f"{product.name}: {format_quantity_with_unit(product.stock_current, product.unit)}"
             for product in sorted(products, key=lambda item: (item.stock_current <= item.stock_minimum, item.name))[:10]
         ]
 

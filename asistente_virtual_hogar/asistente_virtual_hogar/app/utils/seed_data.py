@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 
+from app.models.entities import Product
 from app.models.schemas import ProductCreate
 from app.services.product_service import ProductService
 

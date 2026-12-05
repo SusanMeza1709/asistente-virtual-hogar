@@ -40,8 +40,7 @@ class AlertService:
                 days_until_expiration = (product.expiration_date - today).days
 
             # Low stock means there is still some stock left (> 0) but it is
-            # below/equal minimum. Out-of-stock (== 0) is handled separately
-            # in shopping_list with reason "sin_stock".
+            # below/equal minimum.
             if 0 < product.stock_current <= product.stock_minimum:
                 low_stock.append(
                     AlertItem(
@@ -56,14 +55,16 @@ class AlertService:
                     )
                 )
 
-            # Shopping list should include only products that are out of stock.
-            if product.stock_current <= 0:
+            # Include products at one unit or below, while respecting a higher
+            # user-configured minimum.
+            purchase_threshold = max(product.stock_minimum, 1)
+            if product.stock_current <= purchase_threshold:
                 shopping_list.append(
                     ShoppingListItem(
                         product_name=product.name,
                         needed_quantity=max(product.stock_minimum - product.stock_current, 1),
                         unit=product.unit,
-                        reason="sin_stock",
+                        reason="sin_stock" if product.stock_current <= 0 else "stock_bajo",
                     )
                 )
 

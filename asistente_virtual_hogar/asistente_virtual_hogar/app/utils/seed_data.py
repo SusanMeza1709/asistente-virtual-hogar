@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
-from app.models.entities import Product
+from app.models.schemas import ProductCreate
+from app.services.product_service import ProductService
 
 
 SEED_PRODUCTS = [
@@ -28,5 +29,7 @@ def seed_if_empty(db: Session) -> None:
         return
 
     for row in SEED_PRODUCTS:
-        db.add(Product(**row))
-    db.commit()
+        ProductService.create_product(
+            db,
+            ProductCreate(**row, purchase_unit=row["unit"]),
+        )

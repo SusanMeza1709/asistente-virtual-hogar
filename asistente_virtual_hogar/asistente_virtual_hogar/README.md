@@ -106,6 +106,49 @@ Ejemplos que OpenAI puede adaptar:
 
 OpenAI convierte el mensaje en una intención estructurada. La modificación real sigue pasando por los servicios locales de inventario, compras y memoria.
 
+## Catálogo maestro y aprendizaje del usuario
+
+El catálogo de productos está empaquetado en `app/data/product_catalog.json` e incluye las 251 entradas del catálogo maestro compartido. Se usa para sugerir categoría y unidades al crear productos; la configuración ya guardada para cada producto tiene prioridad sobre los valores iniciales del catálogo.
+
+Los productos nuevos se clasifican con el catálogo, y al iniciar la aplicación se completan las categorías genéricas de productos existentes cuando hay una coincidencia. Las menestras como lentejas, frejoles y garbanzos se distinguen dentro de Abarrotes. «Hortalizas», «verduras» y «vegetales» se reconocen como la misma categoría.
+
+Puedes consultar por categoría y ubicación, por ejemplo: «¿Qué frutas tengo en el refrigerador?» o «¿Qué menestras tengo?». Estas consultas solo muestran productos con stock mayor que cero y, si indicas una ubicación, también filtran por ella. Las ubicaciones comunes incluyen refrigerador/refri/nevera, congelador, cocina y despensa.
+
+La unidad de compra y la unidad de inventario son independientes. Un producto puede tener varias presentaciones de compra, cada una con su propio factor de conversión. Los factores fijos se aplican automáticamente. Si el catálogo marca el contenido como variable, el chat pregunta cuánto trae el empaque; guarda la respuesta y pide confirmación antes de reutilizarla en otra compra.
+
+Puedes enseñarle vocabulario de tu hogar con frases como «cuando diga manzanita, me refiero a manzana roja» o «cuando diga hielera, me refiero a refrigerador». Guarda la equivalencia y la aplica en mensajes posteriores para interpretar nombres de productos, acciones, unidades o ubicaciones. Si vuelves a enseñar la misma palabra con otro significado, actualiza lo aprendido. El asistente no inventa equivalencias: las aprende de una instrucción explícita.
+
+OpenAI no se reentrena automáticamente con cada conversación. El vocabulario aprendido se aplica localmente antes de interpretar el mensaje; si se necesita OpenAI, recibe el mensaje ya normalizado, además del inventario, las unidades y factores guardados, las memorias explícitas y las entradas relevantes del catálogo. Las equivalencias se conservan en la base de datos para futuras conversaciones.
+
+Ejemplo de producto con más de una presentación de compra:
+
+```json
+{
+  "name": "Arroz",
+  "category": "Abarrotes",
+  "unit": "kilo",
+  "purchase_unit": "saco",
+  "conversion_factor": 50,
+  "conversion_is_variable": false,
+  "purchase_units": [
+    {
+      "unit": "saco",
+      "conversion_factor": 50,
+      "conversion_is_variable": false,
+      "is_default": true
+    },
+    {
+      "unit": "bolsa",
+      "conversion_factor": 5,
+      "conversion_is_variable": false,
+      "is_default": false
+    }
+  ]
+}
+```
+
+Los productos existentes se migran al iniciar la aplicación: su unidad anterior se conserva como unidad de compra e inventario, y sus compras previas mantienen las cantidades registradas.
+
 ## Configurar WhatsApp automático con Meta
 
 El proyecto usa directamente WhatsApp Cloud API de Meta, sin Twilio ni otro intermediario.

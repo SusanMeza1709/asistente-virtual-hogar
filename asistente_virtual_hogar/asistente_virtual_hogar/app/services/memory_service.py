@@ -10,6 +10,7 @@ class MemoryService:
         return (
             db.query(MemoryItem)
             .filter(~MemoryItem.key.like("\\_\\_%", escape="\\"))
+            .filter(~MemoryItem.key.like("user-vocabulary:%"))
             .order_by(MemoryItem.updated_at.desc())
             .all()
         )

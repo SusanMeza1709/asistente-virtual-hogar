@@ -3,7 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
-from app.database.connection import Base, SessionLocal, engine
+from app.database.connection import Base, SessionLocal, engine, migrate_legacy_schema
 from app.routes.alexa import router as alexa_router
 from app.routes.alerts import router as alerts_router
 from app.routes.chat import router as chat_router
@@ -13,6 +13,7 @@ from app.routes.integrations import router as integrations_router
 from app.routes.memory import router as memory_router
 from app.routes.products import router as products_router
 from app.routes.purchases import router as purchases_router
+from app.services.product_service import ProductService
 from app.utils.seed_data import seed_if_empty
 
 app = FastAPI(
@@ -25,8 +26,10 @@ app = FastAPI(
 )
 
 Base.metadata.create_all(bind=engine)
+migrate_legacy_schema()
 with SessionLocal() as db:
     seed_if_empty(db)
+    ProductService.classify_existing_products(db)
 
 app.include_router(products_router)
 app.include_router(purchases_router)

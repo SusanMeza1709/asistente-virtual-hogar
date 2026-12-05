@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.models.schemas import ConsumptionCreate, MemoryCreate, ProductCreate, ProductUpdate, PurchaseCreate
 from app.services.alert_service import AlertService
+from app.services.catalog_service import ProductCatalogService
 from app.services.consumption_service import ConsumptionService
 from app.services.dashboard_service import DashboardService
 from app.services.inventory_service import InventoryService
@@ -19,6 +20,7 @@ from app.services.lgthinq_service import LGThinQService
 from app.services.memory_service import MemoryService
 from app.services.product_service import ProductService
 from app.services.purchase_service import PurchaseService
+from app.services.user_vocabulary_service import UserVocabularyService
 from app.services.whatsapp_service import WhatsAppService
 from app.utils.quantity_format import format_quantity_with_unit, format_unit
 
@@ -27,6 +29,12 @@ from app.utils.quantity_format import format_quantity_with_unit, format_unit
 # ---------------------------------------------------------------------------
 _PENDING: dict = {}
 logger = logging.getLogger(__name__)
+_INVENTORY_LOCATION_ALIASES = {
+    "refrigerador": ("refrigerador", "refrigeradora", "refri", "nevera", "frigorifico", "frigo"),
+    "congelador": ("congelador", "congeladora", "freezer"),
+    "cocina": ("cocina",),
+    "despensa": ("despensa", "alacena"),
+}
 
 
 class ChatService:
@@ -384,9 +392,26 @@ class ChatService:
         "huevos": "unidad",
         "leche": "tarro",
         "arroz": "kilo",
+        "menestra": "kilo",
+        "lenteja": "kilo",
+        "frijol": "kilo",
+        "frejol": "kilo",
+        "garbanzo": "kilo",
+        "arveja": "kilo",
+        "alverja": "kilo",
+        "pallar": "kilo",
+        "quinua": "kilo",
+        "quinoa": "kilo",
+        "avena": "kilo",
+        "arandano": "kilo",
+        "arandanos": "kilo",
+        "papa": "unidad",
+        "cebolla": "unidad",
+        "zanahoria": "unidad",
+        "papaya": "unidad",
+        "mandarina": "unidad",
         "fresa": "kilo",
         "fresas": "kilo",
-        "papaya": "kilo",
         "platano": "kilo",
         "banana": "kilo",
         "manzana": "kilo",
@@ -402,7 +427,12 @@ class ChatService:
         r"unidades?|docenas?|doc|tarros?|cajas?|paquetes?|bolsas?|botellas?|"
         r"latas?|frascos?|piezas?|barras?|sobres?|rollos?|bandejas?|libras?|"
         r"onzas?|tazas?|vasos?|sacos?|rebanadas?|porciones?|"
-        r"cucharadas?|cucharaditas?|cubetas?)"
+        r"cucharadas?|cucharaditas?|cubetas?|"
+        r"mallas?|jabas?|cabezas?|atados?|potes?|tabletas?|pares?|"
+        r"porcion|rebanada|sobre|bandeja|botella|paquete|bolsa|caja|"
+        r"saco|lata|frasco|barra|rollo|cabeza|atado|pote|tableta|par|"
+        r"aerosoles?|baldes?|frascos?|"
+        r"gramo|kilogramo|litro|mililitro|unidad)"
     )
 
     NATURAL_INTROS = (
@@ -1275,6 +1305,15 @@ class ChatService:
             "cucharadas": "cucharada",
             "cucharaditas": "cucharadita",
             "cubetas": "cubeta",
+            "mallas": "malla",
+            "jabas": "jaba",
+            "cabezas": "cabeza",
+            "atados": "atado",
+            "potes": "pote",
+            "tabletas": "tableta",
+            "pares": "par",
+            "aerosoles": "aerosol",
+            "baldes": "balde",
         }
         return aliases.get(value) or singular_units.get(value) or value
 
@@ -1452,6 +1491,10 @@ class ChatService:
 
     @staticmethod
     def _infer_default_unit(product_name: str) -> str:
+        catalog_defaults = ProductCatalogService.find_defaults(product_name)
+        if catalog_defaults:
+            return catalog_defaults["inventory_unit"]
+
         normalized_name = ChatService._normalize(product_name)
         for keyword, unit in ChatService.DEFAULT_UNIT_BY_KEYWORD.items():
             if keyword in normalized_name:
@@ -1469,9 +1512,12 @@ class ChatService:
     @staticmethod
     def _try_update_product_unit(db: Session, text_n: str) -> str | None:
         any_unit = r"[\wáéíóúñ-]+(?:\s+[\wáéíóúñ-]+)?"
+        prefix = r"(?:(?:quiero|quisiera|deseo|me\s+gustaria)\s+)?"
+        verbs = r"(?:cambia|cambiar|actualiza|actualizar|modifica|modificar|ajusta|ajustar|configura|configurar)"
         patterns = [
-            rf"(?:cambia|cambiar|actualiza|actualizar|modifica|modificar|ajusta|ajustar|configura|configurar)\s+(?:la\s+)?(?:unidad|medida)\s+de\s+(?P<name>.+?)\s+(?:a|por|en|como)\s+(?P<unit>{any_unit})\s*$",
+            rf"{prefix}{verbs}\s+(?:la\s+)?(?:unidad(?:\s+de\s+medida)?|medida)\s+(?:de|del|para)\s+(?P<name>.+?)\s+(?:a|por|en|como)\s+(?P<unit>{any_unit})\s*$",
             rf"(?:pon|poner|deja|dejar|usar|usa|cuenta|contar|mide|medir|maneja|manejar|registra|registrar|guarda|guardar|almacena|almacenar|cambia|cambiar|actualiza|actualizar|modifica|modificar|ajusta|ajustar)\s+(?P<name>.+?)\s+(?:en|con|por|como|a)\s+(?P<unit>{ChatService.UNIT_PATTERN})\s*$",
+            rf"{prefix}{verbs}\s+(?:la\s+)?(?:unidad(?:\s+de\s+medida)?|medida|forma\s+de\s+medir|como\s+medir)\s+(?:de|del|para)\s+(?P<name>.+?)\s*$",
         ]
 
         match = None
@@ -1483,15 +1529,48 @@ class ChatService:
             return None
 
         name = ChatService._clean_candidate_name(match.group("name")).title()
-        target_unit = ChatService._normalize_unit_label(match.group("unit")) 
-        if not name or not target_unit:
-            return "Entendí que quieres cambiar la unidad, pero me faltó el producto o la unidad destino."
-        if len(target_unit) > 20:
-            return "Esa unidad es demasiado larga. Dime una unidad más corta, como kilo, litro, unidad o caja."
+        raw_target_unit = match.groupdict().get("unit")
+        if not name:
+            return "Entendí que quieres cambiar la unidad, pero me faltó el producto."
 
         product = ChatService._find_product_flexible(db, name)
         if not product:
             return f"No encontré '{name}' en el inventario para cambiar su unidad."
+
+        if not raw_target_unit:
+            options, guidance = ChatService._unit_options_for_product(product)
+            purchase_unit = ChatService._normalize_unit_label(
+                product.purchase_unit or product.unit
+            )
+            inventory_unit = ChatService._normalize_unit_label(product.unit)
+            if purchase_unit != inventory_unit:
+                guidance += (
+                    f" El catálogo sugiere comprar por {purchase_unit} y llevar el stock "
+                    f"por {inventory_unit}."
+                )
+            ChatService._set_pending_action(
+                db,
+                "update_unit_choice",
+                product_id=product.id,
+                product_name=product.name,
+                options=options,
+            )
+            option_text = ", ".join(format_unit(option, 2) for option in options)
+            return (
+                f"Para {product.name}, estas son opciones razonables según el producto: {option_text}. "
+                f"{guidance} Dime cuál prefieres; todavía no cambiaré nada."
+            )
+
+        quantity_and_unit = ChatService._extract_qty_and_unit(raw_target_unit)
+        target_unit = (
+            quantity_and_unit[1]
+            if quantity_and_unit and quantity_and_unit[1]
+            else ChatService._normalize_unit_label(raw_target_unit)
+        )
+        if not target_unit:
+            return "No pude reconocer la unidad destino. Prueba con unidad, kilo, gramo o litro."
+        if len(target_unit) > 20:
+            return "Esa unidad es demasiado larga. Dime una unidad más corta, como kilo, litro, unidad o caja."
 
         previous_unit = product.unit
         if previous_unit == target_unit:
@@ -1516,11 +1595,37 @@ class ChatService:
             )
 
         current_converted, minimum_converted = converted
+        purchase_unit = ChatService._normalize_unit_label(
+            product.purchase_unit or previous_unit
+        )
+        previous_normalized = ChatService._normalize_unit_label(previous_unit)
+        target_normalized = ChatService._normalize_unit_label(target_unit)
+        if purchase_unit == previous_normalized:
+            updated_purchase_unit = target_normalized
+            updated_conversion_factor = None
+            updated_conversion_is_variable = False
+        else:
+            updated_purchase_unit = purchase_unit
+            updated_conversion_factor = (
+                ChatService._convert_qty_between_units(
+                    product.conversion_factor,
+                    previous_unit,
+                    target_unit,
+                )
+                if product.conversion_factor
+                else None
+            )
+            updated_conversion_is_variable = (
+                product.conversion_is_variable or updated_conversion_factor is None
+            )
         ProductService.update_product(
             db,
             product,
             ProductUpdate(
                 unit=target_unit,
+                purchase_unit=updated_purchase_unit,
+                conversion_factor=updated_conversion_factor,
+                conversion_is_variable=updated_conversion_is_variable,
                 stock_current=current_converted,
                 stock_minimum=minimum_converted,
             ),
@@ -1530,6 +1635,42 @@ class ChatService:
             f"Stock actual: {format_quantity_with_unit(current_converted, target_unit)}; "
             f"mínimo: {format_quantity_with_unit(minimum_converted, target_unit)}."
         )
+
+    @staticmethod
+    def _unit_options_for_product(product) -> tuple[list[str], str]:
+        name_tokens = ChatService._normalize(product.name).split()
+        category = ChatService._normalize(product.category or "")
+
+        def has_keyword(keywords: tuple[str, ...]) -> bool:
+            return any(
+                ChatService._product_names_match(token, keyword)
+                for token in name_tokens
+                for keyword in keywords
+            )
+
+        if has_keyword(("huevo",)):
+            return ["unidad", "docena", "caja"], "Los huevos suelen contarse por unidad o docena; también puedes registrar una caja."
+        if has_keyword(("papa", "cebolla", "zanahoria", "papaya", "mandarina")):
+            return ["unidad", "kilo"], "Puedes contarlo por pieza o pesarlo por kilo."
+        if has_keyword((
+            "arroz", "menestra", "lenteja", "frijol", "frejol", "garbanzo",
+            "arveja", "alverja", "pallar", "quinua", "quinoa", "avena",
+            "arandano", "fresa", "azucar", "harina", "cafe",
+        )):
+            return ["kilo", "gramo"], "Puedes registrar medio kilo como 0.5 kg y un cuarto de kilo como 0.25 kg."
+        if any(token in category for token in ("fruta", "verdura")):
+            return ["unidad", "kilo"], "Las piezas grandes suelen contarse; las pequeñas se pueden pesar."
+        if has_keyword(("leche", "agua", "aceite", "jugo", "vinagre", "detergente", "shampoo", "gaseosa")):
+            return ["litro", "mililitro"], "Puedes registrar cantidades fraccionarias, por ejemplo medio litro."
+
+        current_unit = ChatService._normalize_unit_label(product.unit)
+        if current_unit in ("kilo", "gramo"):
+            return ["kilo", "gramo"], "También puedes indicar fracciones, como 1/2 kilo o 1/4 kilo."
+        if current_unit in ("litro", "mililitro"):
+            return ["litro", "mililitro"], "También puedes indicar fracciones, como medio litro."
+
+        options = [current_unit or "unidad", "unidad", "caja", "paquete"]
+        return list(dict.fromkeys(options)), "Elige la forma de conteo que mejor corresponda a cómo lo compras."
 
     @staticmethod
     def _try_normalize_all_units(db: Session, text_n: str) -> str | None:
@@ -1643,6 +1784,25 @@ class ChatService:
         if factor is None:
             return None
         return qty * factor
+
+    @staticmethod
+    def _convert_purchase_to_inventory(
+        product,
+        quantity: float,
+        source_unit: str | None,
+    ) -> float | None:
+        source = ChatService._normalize_unit_label(source_unit)
+        inventory_unit = ChatService._normalize_unit_label(product.unit)
+        purchase_conversion = ProductService.get_purchase_unit_conversion(
+            product,
+            source or "",
+        )
+        if source != inventory_unit and purchase_conversion:
+            factor, _ = purchase_conversion
+            return quantity * factor if factor and factor > 0 else None
+        return ChatService._convert_qty_between_units(
+            quantity, source, inventory_unit
+        )
 
     @staticmethod
     def _extract_price_and_reference_qty(text_n: str) -> tuple[float | None, float | None]:
@@ -1990,7 +2150,14 @@ class ChatService:
             similarity = SequenceMatcher(None, normalized_target, key).ratio() * 10.0
             return exact_bonus + contains_bonus + similarity
 
-        matching_unit = [p for p in candidates if ChatService._normalize_unit_label(p.unit) == pref]
+        matching_unit = [
+            p
+            for p in candidates
+            if pref in (
+                ChatService._normalize_unit_label(p.unit),
+                ChatService._normalize_unit_label(p.purchase_unit),
+            )
+        ]
         if matching_unit:
             return max(matching_unit, key=_score)
 
@@ -2079,18 +2246,179 @@ class ChatService:
             db.commit()
             product = ProductService.get_by_id(db, purchase.product_id)
             if product:
-                ChatService._set_current_price_for_product(db, product, purchase.unit_price)
+                ChatService._set_current_price_for_product(
+                    db,
+                    product,
+                    purchase.unit_price,
+                    purchase.purchase_unit or product.purchase_unit or product.unit,
+                )
 
             total_amount = purchase.unit_price * purchase.quantity
             product_name = product.name if product else str(pending.get("product_name") or "el producto")
+            purchase_unit = (
+                purchase.purchase_unit
+                or (product.purchase_unit if product else None)
+                or (product.unit if product else None)
+                or str(pending.get("unit") or "unidad")
+            )
             quantity_text = format_quantity_with_unit(
                 purchase.quantity,
-                product.unit if product else str(pending.get("unit") or "unidad"),
+                purchase_unit,
             )
             _clear_pending_state()
             return (
                 f"Listo, registré el precio de {quantity_text} de {product_name}: "
                 f"{ChatService._fmt_money(total_amount)} en total."
+            )
+
+        if action == "purchase_conversion":
+            product_id = pending.get("product_id")
+            product = ProductService.get_by_id(db, int(product_id)) if product_id else None
+            if not product:
+                _clear_pending_state()
+                return "No encontré el producto pendiente; no registré la compra."
+
+            if ChatService._contains_any(text_n, ("cancelar", "anular compra", "mejor no")):
+                _clear_pending_state()
+                if pending.get("operation") == "add_stock":
+                    return f"De acuerdo. No agregué stock a {product.name}."
+                return f"De acuerdo. No registré la compra de {product.name}."
+
+            if ChatService._contains_any(
+                text_n,
+                ChatService.ACTION_ADD + ChatService.ACTION_BUY + ChatService.ACTION_CONSUME,
+            ):
+                _clear_pending_state()
+                return None
+
+            try:
+                purchase_quantity = float(pending["purchase_quantity"])
+                previous_factor = float(pending.get("conversion_factor") or 0)
+                unit_price = pending.get("unit_price")
+                if unit_price is not None:
+                    unit_price = float(unit_price)
+            except (TypeError, ValueError, KeyError):
+                _clear_pending_state()
+                return "No pude recuperar los datos de esa compra; no la registré. Inténtalo otra vez."
+
+            if previous_factor > 0 and ChatService._contains_any(
+                text_n, ChatService.CONFIRM_HINTS
+            ):
+                factor = previous_factor
+            else:
+                supplied_quantity = ChatService._extract_qty_and_unit(text_n)
+                if supplied_quantity:
+                    amount, supplied_unit = supplied_quantity
+                    converted_amount = ChatService._convert_qty_between_units(
+                        amount, supplied_unit, product.unit
+                    )
+                else:
+                    count = ChatService._extract_unit_count_from_purchase(text_n)
+                    converted_amount = float(count) if count else None
+
+                if converted_amount is None or converted_amount <= 0:
+                    if previous_factor > 0:
+                        return (
+                            f"No usaré el factor anterior. Dime cuánto trae cada "
+                            f"{format_unit(pending.get('purchase_unit') or product.purchase_unit or product.unit, 1)} en "
+                            f"{format_unit(product.unit, 2)} o responde «sí» para reutilizar "
+                            f"{ChatService._fmt_num(previous_factor)} "
+                            f"{format_unit(product.unit, 2)} por "
+                            f"{format_unit(pending.get('purchase_unit') or product.purchase_unit or product.unit, 1)}."
+                        )
+                    return (
+                        f"Dime cuánto contiene cada {format_unit(product.purchase_unit or product.unit, 1)} "
+                        f"en {format_unit(product.unit, 2)}. Por ejemplo: «125 gramos» o «30 unidades»."
+                    )
+                factor = converted_amount
+
+            if factor <= 0 or factor > 1_000_000:
+                return "Esa conversión no parece válida. Dime una cantidad positiva y su unidad."
+
+            ProductService.set_purchase_unit_conversion(
+                db,
+                product,
+                str(pending.get("purchase_unit") or product.purchase_unit or product.unit),
+                factor,
+                True,
+            )
+            purchase_unit = str(pending.get("purchase_unit") or product.purchase_unit or product.unit)
+            inventory_quantity = purchase_quantity * factor
+            if pending.get("operation") == "add_stock":
+                before = product.stock_current
+                InventoryService.increase_stock(db, product, inventory_quantity)
+                _clear_pending_state()
+                return (
+                    f"Sumé {format_quantity_with_unit(inventory_quantity, product.unit)} "
+                    f"de {product.name}. Antes tenías "
+                    f"{format_quantity_with_unit(before, product.unit)} y ahora tienes "
+                    f"{format_quantity_with_unit(product.stock_current, product.unit)}."
+                )
+            return ChatService._complete_purchase(
+                db,
+                product,
+                purchase_quantity,
+                purchase_unit,
+                inventory_quantity,
+                unit_price,
+            )
+
+        if action == "update_unit_choice":
+            product_name = str(pending.get("product_name") or "el producto")
+            options = [
+                unit
+                for raw_unit in pending.get("options", [])
+                if (unit := ChatService._normalize_unit_label(str(raw_unit)))
+            ]
+
+            if ChatService._contains_any(text_n, ChatService.DENY_HINTS):
+                _clear_pending_state()
+                return f"De acuerdo. No cambié la unidad de {product_name}."
+
+            if ChatService._contains_any(
+                text_n,
+                ChatService.ACTION_ADD + ChatService.ACTION_BUY + ChatService.ACTION_CONSUME,
+            ):
+                _clear_pending_state()
+                return None
+
+            mentioned_units = []
+            for raw_unit in re.findall(rf"\b{ChatService.UNIT_PATTERN}\b", text_n):
+                unit = ChatService._normalize_unit_label(raw_unit)
+                if unit in options and unit not in mentioned_units:
+                    mentioned_units.append(unit)
+
+            option_text = ", ".join(format_unit(unit, 2) for unit in options)
+            if len(mentioned_units) != 1:
+                if len(mentioned_units) > 1:
+                    return f"Mencionaste varias unidades. Elige solo una: {option_text}."
+                return f"No reconocí una opción. Para {product_name}, puedes elegir: {option_text}."
+
+            product_id = pending.get("product_id")
+            product = ProductService.get_by_id(db, int(product_id)) if product_id else None
+            if not product:
+                _clear_pending_state()
+                return f"No encontré {product_name}; no cambié su unidad."
+
+            target_unit = mentioned_units[0]
+            if ChatService._normalize_unit_label(product.unit) == target_unit:
+                _clear_pending_state()
+                if target_unit in ("kilo", "gramo") and ChatService._contains_any(
+                    text_n, ("medio", "media", "cuarto", "1/2", "1/4")
+                ):
+                    return (
+                        f"{product.name} ya está registrado por {target_unit}. "
+                        "Medio kilo o un cuarto de kilo son cantidades (0.5 o 0.25), no unidades distintas. "
+                        f"Puedes decir: «agrega medio kilo de {product.name}»."
+                    )
+                return f"{product.name} ya está registrado por {target_unit}."
+
+            _clear_pending_state()
+            return ChatService._try_update_product_unit(
+                db,
+                ChatService._normalize(
+                    f"cambiar unidad de {product.name} a {target_unit}"
+                ),
             )
 
         if action == "update_unit_manual":
@@ -2158,11 +2486,28 @@ class ChatService:
                 return f"No encontré {product_name}; no apliqué el cambio de unidad."
 
             stock_current = float(pending.get("stock_current", 0.0))
+            previous_unit = ChatService._normalize_unit_label(
+                product.unit
+            )
+            purchase_unit = ChatService._normalize_unit_label(
+                product.purchase_unit or product.unit
+            )
+            if purchase_unit == previous_unit:
+                updated_purchase_unit = target_unit
+                updated_conversion_factor = None
+                updated_conversion_is_variable = False
+            else:
+                updated_purchase_unit = purchase_unit
+                updated_conversion_factor = None
+                updated_conversion_is_variable = True
             ProductService.update_product(
                 db,
                 product,
                 ProductUpdate(
                     unit=target_unit,
+                    purchase_unit=updated_purchase_unit,
+                    conversion_factor=updated_conversion_factor,
+                    conversion_is_variable=updated_conversion_is_variable,
                     stock_current=stock_current,
                     stock_minimum=quantity,
                 ),
@@ -2346,6 +2691,10 @@ class ChatService:
 
                 unit = str(pending.get("unit", "unidad") or "unidad").strip() or "unidad"
                 unit = re.sub(r"\s+", " ", unit).strip()[:20] or "unidad"
+                category = str(pending.get("category") or ChatService.DEFAULT_CATEGORY)
+                purchase_unit = str(pending.get("purchase_unit") or unit)
+                conversion_factor = pending.get("conversion_factor")
+                conversion_is_variable = bool(pending.get("conversion_is_variable", False))
 
                 try:
                     existing = ChatService._find_product_exact(db, name)
@@ -2371,9 +2720,12 @@ class ChatService:
                             db,
                             ProductCreate(
                                 name=name,
-                                category=ChatService.DEFAULT_CATEGORY,
+                                category=category,
                                 stock_current=qty,
                                 unit=unit,
+                                purchase_unit=purchase_unit,
+                                conversion_factor=conversion_factor,
+                                conversion_is_variable=conversion_is_variable,
                                 stock_minimum=1,
                                 location=ChatService.DEFAULT_LOCATION,
                             ),
@@ -2398,6 +2750,36 @@ class ChatService:
                                 f"Cuando lo compres, avísame y sumo el stock."
                             )
                         raise
+
+                    if pending.get("needs_conversion"):
+                        purchase_quantity = float(pending.get("purchase_quantity") or 0)
+                        conversion_purchase_unit = str(
+                            pending.get("conversion_purchase_unit") or purchase_unit
+                        )
+                        ChatService._set_pending_action(
+                            db,
+                            "purchase_conversion",
+                            operation="add_stock",
+                            product_id=created.id,
+                            product_name=created.name,
+                            purchase_quantity=purchase_quantity,
+                            purchase_unit=conversion_purchase_unit,
+                            unit_price=None,
+                            conversion_factor=created.conversion_factor,
+                        )
+                        if created.conversion_factor:
+                            return (
+                                f"¡Listo! Creé {created.name}. La última vez guardé que cada "
+                                f"{format_unit(conversion_purchase_unit, 1)} equivale a "
+                                f"{ChatService._fmt_num(created.conversion_factor)} "
+                                f"{format_unit(created.unit, 2)}. ¿Lo uso? Responde sí o dime "
+                                "la cantidad real."
+                            )
+                        return (
+                            f"¡Listo! Creé {created.name}. ¿Cuánto contiene cada "
+                            f"{format_unit(conversion_purchase_unit, 1)} en "
+                            f"{format_unit(created.unit, 2)}? Por ejemplo: «30 unidades»."
+                        )
 
                     _clear_pending_state()
 
@@ -2590,6 +2972,56 @@ class ChatService:
                 item = MemoryService.save_item(db, MemoryCreate(key=key, value=value))
                 return f"Perfecto, lo recordaré: {item.key} = {item.value}."
         return None
+
+    @staticmethod
+    def _try_learn_vocabulary(db: Session, text: str) -> str | None:
+        text_n = ChatService._normalize(text)
+        patterns = (
+            r"\bcuando\s+(?:yo\s+)?(?:diga|digo|escuche|escuches)\s+"
+            r"(?P<alias>.+?)\s*,?\s*(?:me\s+refiero\s+a|significa|quiere\s+decir|"
+            r"quiero\s+decir|interpreta\s+como|entiende\s+como)\s+(?P<meaning>.+)$",
+            r"\b(?:aprende|recuerda|anota|guarda)\s+(?:que\s+)?(?:la\s+)?palabra\s+"
+            r"(?P<alias>.+?)\s+(?:significa|quiere\s+decir|es)\s+(?P<meaning>.+)$",
+            r"\ben\s+mi\s+(?:casa|familia)\s+(?:le\s+)?(?:decimos|llamamos)\s+"
+            r"(?P<alias>.+?)\s+(?:a|por)\s+(?P<meaning>.+)$",
+            r"\ba\s+(?P<meaning>.+?)\s+le\s+(?:digo|llamo)\s+(?P<alias>.+)$",
+        )
+        match = None
+        for pattern in patterns:
+            match = re.search(pattern, text_n)
+            if match:
+                break
+        if match is None:
+            return None
+
+        alias = match.group("alias").strip(" .")
+        meaning = re.sub(
+            r"^(?:al|a\s+la|a\s+los|a\s+las|del|de\s+la|de\s+los|de\s+las|"
+            r"el|la|los|las|un|una|unos|unas)\s+",
+            "",
+            match.group("meaning").strip(" ."),
+        )
+        normalized_alias = UserVocabularyService.normalize_phrase(alias)
+        normalized_meaning = UserVocabularyService.normalize_phrase(meaning)
+        if normalized_alias == normalized_meaning:
+            return "Esa palabra ya coincide con el significado que indicaste."
+
+        try:
+            previous_meaning = UserVocabularyService.learn(db, alias, meaning)
+        except ValueError as exc:
+            return f"No pude guardar esa equivalencia: {exc}"
+
+        if previous_meaning == normalized_meaning:
+            return f"Ya tenía guardado que «{alias}» significa «{meaning}»."
+        if previous_meaning:
+            return (
+                f"Actualicé lo aprendido: ahora «{alias}» significa «{meaning}». "
+                "Lo usaré en tus próximos mensajes."
+            )
+        return (
+            f"Aprendí que «{alias}» significa «{meaning}». "
+            "Lo usaré en tus próximos mensajes."
+        )
 
     @staticmethod
     def _try_update_location(db: Session, text_n: str) -> str | None:
@@ -2797,6 +3229,71 @@ class ChatService:
         return ChatService._register_missing_products(db, names)
 
     @staticmethod
+    def _complete_purchase(
+        db: Session,
+        product,
+        purchase_quantity: float,
+        purchase_unit: str,
+        inventory_quantity: float,
+        unit_price: float | None,
+        inferred_total_price: bool = False,
+    ) -> str:
+        purchase = PurchaseService.register_purchase(
+            db,
+            product,
+            PurchaseCreate(
+                product_name=product.name,
+                quantity=purchase_quantity,
+                purchase_unit=purchase_unit,
+                inventory_quantity=inventory_quantity,
+                unit_price=unit_price,
+            ),
+        )
+        inventory_added = format_quantity_with_unit(inventory_quantity, product.unit)
+        purchase_amount = format_quantity_with_unit(purchase_quantity, purchase_unit)
+        current_stock = format_quantity_with_unit(product.stock_current, product.unit)
+
+        if unit_price is None:
+            ChatService._set_pending_action(
+                db,
+                "purchase_price",
+                purchase_id=purchase.id,
+                product_name=product.name,
+                unit=purchase_unit,
+            )
+            stock_note = (
+                f" Se agregaron {inventory_added} al inventario; ahora tienes {current_stock}."
+                if purchase_unit != product.unit
+                else f" Ahora tienes {current_stock} en casa."
+            )
+            return (
+                f"Compré {purchase_amount} de {product.name}.{stock_note}\n"
+                "¿Cuánto te costó en total? Puedes decir «un sol cincuenta», "
+                "«S/ 1.50» o «50 céntimos». Si quieres omitirlo, di «omitir»."
+            )
+
+        ChatService._set_current_price_for_product(db, product, unit_price, purchase_unit)
+        total_amount = ChatService._fmt_money(unit_price * purchase_quantity)
+        unit_price_text = ChatService._fmt_money(unit_price)
+        if inferred_total_price:
+            price_note = f" Total de la compra: {total_amount}."
+        else:
+            price_note = (
+                f" Precio registrado: {unit_price_text} por "
+                f"{format_unit(purchase_unit, 1)}; total {total_amount}."
+            )
+
+        if purchase_unit == product.unit:
+            return (
+                f"Compré {purchase_amount} de {product.name}.{price_note} "
+                f"Ahora tienes {current_stock} en casa."
+            )
+        return (
+            f"Compré {purchase_amount} de {product.name}; equivale a {inventory_added} "
+            f"en inventario.{price_note} Ahora tienes {current_stock} en casa."
+        )
+
+    @staticmethod
     def _try_buy_or_consume(db: Session, text: str, text_n: str, consume: bool) -> str | None:
         regex = ChatService.CONSUME_CMD if consume else ChatService.BUY_CMD
         match = regex.fullmatch(text)
@@ -2893,184 +3390,160 @@ class ChatService:
 
         product = ChatService._find_product_with_unit_preference(db, name, lookup_unit)
         if not product:
-            inferred_unit = ChatService._infer_default_unit(name)
-            qty_for_default_unit = ChatService._convert_qty_between_units(qty, input_unit, inferred_unit)
-            if (
-                qty_for_default_unit is None
-                and not consume
-                and ChatService._is_weight_unit(input_unit)
-                and inferred_unit == "unidad"
-            ):
-                piece_count = ChatService._extract_unit_count_from_purchase(text_n)
-                if piece_count:
-                    if unit_price is not None and unit_price > 0:
-                        total_paid = unit_price * qty
-                        unit_price = round(total_paid / piece_count, 4)
-                    qty_for_default_unit = float(piece_count)
-                    input_unit = "unidad"
-            if qty_for_default_unit is None:
-                input_quantity = format_quantity_with_unit(qty, input_unit) if input_unit else ChatService._fmt_num(qty)
-                return (
-                    f"No pude convertir {input_quantity} a la unidad de {name}. "
-                    "Prueba con otra unidad o dime la compra en su unidad habitual."
-                )
-
-            qty = qty_for_default_unit
+            catalog_defaults = ProductCatalogService.find_defaults(name)
+            inferred_unit = (
+                catalog_defaults["inventory_unit"]
+                if catalog_defaults
+                else ChatService._infer_default_unit(name)
+            )
             if consume:
+                qty_for_default_unit = ChatService._convert_qty_between_units(
+                    qty, input_unit, inferred_unit
+                )
+                if qty_for_default_unit is None:
+                    input_quantity = format_quantity_with_unit(qty, input_unit)
+                    return (
+                        f"No encontré '{name}' y no pude convertir {input_quantity} "
+                        f"a {format_unit(inferred_unit, 1)}. Dime la cantidad en "
+                        f"{format_unit(inferred_unit, 1)} si quieres registrarlo."
+                    )
                 return (
                     f"No encontré '{name}' en el inventario. "
                     f"¿Quieres que lo registre? Dímelo con: 'agrega {name} "
-                    f"{format_quantity_with_unit(qty, inferred_unit)}'."
+                    f"{format_quantity_with_unit(qty_for_default_unit, inferred_unit)}'."
                 )
 
             product = ProductService.create_product(
                 db,
                 ProductCreate(
                     name=name.title(),
-                    category=ChatService.DEFAULT_CATEGORY,
+                    category=(
+                        catalog_defaults["category"]
+                        if catalog_defaults
+                        else ChatService.DEFAULT_CATEGORY
+                    ),
                     stock_current=0,
                     unit=inferred_unit,
+                    purchase_unit=(
+                        catalog_defaults["purchase_unit"]
+                        if catalog_defaults
+                        else inferred_unit
+                    ),
+                    conversion_factor=(
+                        catalog_defaults["conversion_factor"]
+                        if catalog_defaults
+                        else None
+                    ),
+                    conversion_is_variable=(
+                        catalog_defaults["conversion_is_variable"]
+                        if catalog_defaults
+                        else False
+                    ),
                     stock_minimum=1,
                     location=ChatService.DEFAULT_LOCATION,
                 ),
             )
-            # Quantity is already converted to the newly created product unit.
-            input_unit = product.unit
-
-        # ── Weight-to-unit special case ──────────────────────────────────
-        # Case A: product stored as "unidad", user bought by weight → use piece count
-        # Case B: product stored as "kilo", user tells how many pieces came → migrate to unidad
-        weight_to_unit_note = ""
-        if not consume:
-            piece_count = ChatService._extract_unit_count_from_purchase(text_n)
-
-            if ChatService._is_weight_unit(input_unit) and product.unit == "unidad":
-                # Case A: product is already tracked in unidades, purchase in kilo
-                if piece_count:
-                    if unit_price is not None and unit_price > 0:
-                        total_paid = unit_price * qty
-                        unit_price = round(total_paid / piece_count, 4)
-                        weight_to_unit_note = (
-                            f" ({format_quantity_with_unit(qty, input_unit)} → "
-                            f"{format_quantity_with_unit(piece_count, 'unidad')} "
-                            f"a {ChatService._fmt_num(unit_price)} c/u)"
-                        )
-                    else:
-                        weight_to_unit_note = (
-                            f" ({format_quantity_with_unit(qty, input_unit)} → "
-                            f"{format_quantity_with_unit(piece_count, 'unidad')})"
-                        )
-                    qty = float(piece_count)
-                    input_unit = "unidad"
-                else:
-                    # No piece count: store the raw weight quantity
-                    input_unit = product.unit
-
-            elif product.unit == "kilo" and piece_count and qty > 0:
-                # Case B: product is tracked in kilos but user says how many pieces came.
-                # Migrate product unit from kilo to unidad.
-                ratio = piece_count / qty  # units per kilo
-                existing_units = round(product.stock_current * ratio)
-                if unit_price is not None and unit_price > 0:
-                    total_paid = unit_price * qty
-                    unit_price = round(total_paid / piece_count, 4)
-                    weight_to_unit_note = (
-                        f" ({format_quantity_with_unit(qty, input_unit or 'kilo')} → "
-                        f"{format_quantity_with_unit(piece_count, 'unidad')} "
-                        f"a {ChatService._fmt_num(unit_price)} c/u). "
-                        f"Cambié el producto de kilo a unidades."
-                    )
-                else:
-                    weight_to_unit_note = (
-                        f" ({format_quantity_with_unit(qty, input_unit or 'kilo')} → "
-                        f"{format_quantity_with_unit(piece_count, 'unidad')}). "
-                        "Cambié el producto de kilo a unidades."
-                    )
-                ProductService.update_product(
-                    db, product, ProductUpdate(unit="unidad", stock_current=existing_units)
-                )
-                db.refresh(product)
-                qty = float(piece_count)
-                input_unit = "unidad"
-
-        qty_for_product_unit = ChatService._convert_qty_between_units(qty, input_unit, product.unit)
-        if qty_for_product_unit is None:
-            return (
-                f"No pude convertir {format_quantity_with_unit(qty, input_unit or product.unit)} "
-                f"a {format_unit(product.unit, 1)} para {product.name}. "
-                "Dímelo en la misma unidad del producto o en una equivalente."
-            )
-        qty = qty_for_product_unit
-
-        unit = product.unit
-        quantity_unit = format_quantity_with_unit(qty, unit)
-        singular_unit = format_unit(unit, 1)
 
         if consume:
+            inventory_quantity = ChatService._convert_purchase_to_inventory(
+                product, qty, input_unit or product.unit
+            )
+            if inventory_quantity is None:
+                return (
+                    f"No puedo convertir {format_quantity_with_unit(qty, input_unit or product.unit)} "
+                    f"a {format_unit(product.unit, 1)} para {product.name}. "
+                    "Dime el consumo en la unidad de inventario o aclara la equivalencia."
+                )
             try:
                 ConsumptionService.register_consumption(
                     db,
                     product,
-                    ConsumptionCreate(product_name=product.name, quantity=qty),
+                    ConsumptionCreate(
+                        product_name=product.name,
+                        quantity=inventory_quantity,
+                    ),
                 )
             except ValueError as exc:
                 return str(exc)
-            total_unit = format_quantity_with_unit(product.stock_current, unit)
+            consumed = format_quantity_with_unit(inventory_quantity, product.unit)
+            total_unit = format_quantity_with_unit(product.stock_current, product.unit)
             return (
-                f"Anotado. Gasté {quantity_unit} de {product.name}. "
+                f"Anotado. Gasté {consumed} de {product.name}. "
                 f"Te quedan {total_unit}."
             )
 
-        purchase = PurchaseService.register_purchase(
+        purchase_unit = ChatService._normalize_unit_label(input_unit or product.unit) or product.unit
+        piece_count = ChatService._extract_unit_count_from_purchase(text_n)
+        purchase_conversion = ProductService.get_purchase_unit_conversion(
+            product,
+            purchase_unit,
+        )
+        conversion_factor = purchase_conversion[0] if purchase_conversion else None
+        conversion_is_variable = purchase_conversion[1] if purchase_conversion else False
+        if (
+            piece_count
+            and purchase_conversion
+            and (conversion_is_variable or not conversion_factor)
+            and purchase_unit != ChatService._normalize_unit_label(product.unit)
+        ):
+            factor = piece_count / qty
+            ProductService.set_purchase_unit_conversion(
+                db,
+                product,
+                purchase_unit,
+                factor,
+                True,
+            )
+            inventory_quantity = float(piece_count)
+        else:
+            inventory_quantity = ChatService._convert_purchase_to_inventory(
+                product, qty, purchase_unit
+            )
+
+        if (
+            purchase_conversion
+            and purchase_unit != ChatService._normalize_unit_label(product.unit)
+            and (conversion_is_variable or not conversion_factor)
+            and not piece_count
+        ):
+            ChatService._set_pending_action(
+                db,
+                "purchase_conversion",
+                product_id=product.id,
+                product_name=product.name,
+                purchase_quantity=qty,
+                purchase_unit=purchase_unit,
+                unit_price=unit_price,
+                conversion_factor=conversion_factor,
+            )
+            if conversion_factor:
+                return (
+                    f"La última vez guardé que cada {format_unit(purchase_unit, 1)} de "
+                    f"{product.name} equivale a {ChatService._fmt_num(conversion_factor)} "
+                    f"{format_unit(product.unit, 2)}. ¿Lo uso para esta compra? "
+                    "Responde sí o dime la cantidad real."
+                )
+            return (
+                f"El catálogo indica que el contenido de cada {format_unit(purchase_unit, 1)} "
+                f"de {product.name} puede variar. ¿Cuánto trae en "
+                f"{format_unit(product.unit, 2)}? Por ejemplo: «30 unidades» o «125 gramos»."
+            )
+
+        if inventory_quantity is None:
+            return (
+                f"No pude convertir {format_quantity_with_unit(qty, purchase_unit)} "
+                f"a {format_unit(product.unit, 1)} para {product.name}. "
+                "Dime la cantidad en la unidad de inventario o en la unidad de compra."
+            )
+
+        return ChatService._complete_purchase(
             db,
             product,
-            PurchaseCreate(product_name=product.name, quantity=qty, unit_price=unit_price),
-        )
-        total_unit = format_quantity_with_unit(product.stock_current, unit)
-        if unit_price is not None:
-            ChatService._set_current_price_for_product(db, product, unit_price)
-        else:
-            try:
-                ChatService._set_pending_action(
-                    db,
-                    "purchase_price",
-                    purchase_id=purchase.id,
-                    product_name=product.name,
-                    unit=unit,
-                )
-            except Exception:
-                logger.exception("Could not save pending purchase-price prompt")
-                return (
-                    f"Registré la compra de {quantity_unit} de {product.name}; "
-                    f"ahora tienes {total_unit}. No pude guardar la pregunta del precio. "
-                    "Puedes registrarlo luego diciendo: «actualiza el precio de "
-                    f"{product.name} a S/ 1.50»."
-                )
-
-            return (
-                f"Compré {quantity_unit} de {product.name}. Ahora tienes {total_unit} en casa."
-                f"{weight_to_unit_note}\n¿Cuánto te costó en total? Puedes decir "
-                "«un sol cincuenta», «S/ 1.50» o «50 céntimos». Si quieres omitirlo, di «omitir»."
-            )
-        if unit_price is not None:
-            amount_str = ChatService._fmt_money(unit_price * qty)
-            unit_price_str = ChatService._fmt_money(unit_price)
-            if inferred_total_price:
-                return (
-                    f"Compré {quantity_unit} de {product.name}. "
-                    f"Total lote: {amount_str}. Equivale a {unit_price_str} por {singular_unit}. "
-                    f"Ahora tienes {total_unit} en casa."
-                    + weight_to_unit_note
-                )
-            return (
-                f"Compré {quantity_unit} de {product.name} a {unit_price_str} por {singular_unit}. "
-                f"Gasto registrado: {amount_str}. Ahora tienes {total_unit} en casa."
-                + weight_to_unit_note
-            )
-        return (
-            f"Compré {quantity_unit} de {product.name}. "
-            f"Ahora tienes {total_unit} en casa."
-            + weight_to_unit_note
+            qty,
+            purchase_unit,
+            inventory_quantity,
+            unit_price,
+            inferred_total_price,
         )
 
     @staticmethod
@@ -3085,7 +3558,11 @@ class ChatService:
         strict_match = ChatService.PRODUCT_CMD.fullmatch(text)
         if strict_match:
             data = strict_match.groupdict()
-            product = ProductService.get_by_name(db, data["name"].strip())
+            canonical_name = UserVocabularyService.apply_to_text(
+                db,
+                data["name"].strip(),
+            )
+            product = ChatService._find_product_exact(db, canonical_name)
             if product:
                 return (
                     f"{product.name} ya estaba en el inventario. "
@@ -3096,13 +3573,43 @@ class ChatService:
             if data.get("expiration"):
                 expiration = datetime.strptime(data["expiration"], "%Y-%m-%d").date()
 
+            catalog_defaults = ProductCatalogService.find_defaults(data["name"])
             created = ProductService.create_product(
                 db,
                 ProductCreate(
                     name=data["name"].strip(),
                     stock_current=float(data["stock"] or 0),
-                    unit=ChatService._normalize_unit_label(data["unit"]) or ChatService._infer_default_unit(data["name"]),
-                    category=(data.get("category") or ChatService.DEFAULT_CATEGORY),
+                    unit=(
+                        ChatService._normalize_unit_label(data["unit"])
+                        or (
+                            catalog_defaults["inventory_unit"]
+                            if catalog_defaults
+                            else ChatService._infer_default_unit(data["name"])
+                        )
+                    ),
+                    purchase_unit=(
+                        catalog_defaults["purchase_unit"]
+                        if catalog_defaults
+                        else None
+                    ),
+                    conversion_factor=(
+                        catalog_defaults["conversion_factor"]
+                        if catalog_defaults
+                        else None
+                    ),
+                    conversion_is_variable=(
+                        catalog_defaults["conversion_is_variable"]
+                        if catalog_defaults
+                        else False
+                    ),
+                    category=(
+                        data.get("category")
+                        or (
+                            catalog_defaults["category"]
+                            if catalog_defaults
+                            else ChatService.DEFAULT_CATEGORY
+                        )
+                    ),
                     location=(data.get("location") or ChatService.DEFAULT_LOCATION),
                     stock_minimum=float(data["minimum"] or 1),
                     expiration_date=expiration,
@@ -3128,7 +3635,8 @@ class ChatService:
         raw_candidate = match.group("name")
         qty, input_unit = ChatService._extract_add_qty_and_unit(text_n, raw_candidate)
         raw_candidate = re.sub(
-            r"^\s*(?:\d+(?:[.,]\d+)?|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+",
+            rf"^\s*(?:\d+(?:[.,]\d+)?|\d+\s*/\s*\d+|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|medio|media|cuarto)\s*"
+            rf"(?:{ChatService.UNIT_PATTERN}\s*)?(?:de|del)?\s+",
             "",
             raw_candidate,
             flags=re.IGNORECASE,
@@ -3151,7 +3659,61 @@ class ChatService:
         # ── Product EXISTS → increase stock ──────────────────────────
         if existing:
             add_qty = qty if qty > 0 else 1.0
-            converted_add_qty = ChatService._convert_qty_between_units(add_qty, input_unit, existing.unit)
+            source_unit = ChatService._normalize_unit_label(input_unit or existing.unit) or existing.unit
+            purchase_conversion = ProductService.get_purchase_unit_conversion(
+                existing,
+                source_unit,
+            )
+            conversion_factor = purchase_conversion[0] if purchase_conversion else None
+            conversion_is_variable = purchase_conversion[1] if purchase_conversion else False
+            piece_count = ChatService._extract_unit_count_from_purchase(text_n)
+            if (
+                piece_count
+                and purchase_conversion
+                and source_unit != existing.unit
+                and (conversion_is_variable or not conversion_factor)
+            ):
+                factor = piece_count / add_qty
+                ProductService.set_purchase_unit_conversion(
+                    db,
+                    existing,
+                    source_unit,
+                    factor,
+                    True,
+                )
+                converted_add_qty = float(piece_count)
+            elif (
+                purchase_conversion
+                and source_unit != existing.unit
+                and (conversion_is_variable or not conversion_factor)
+            ):
+                ChatService._set_pending_action(
+                    db,
+                    "purchase_conversion",
+                    operation="add_stock",
+                    product_id=existing.id,
+                    product_name=existing.name,
+                    purchase_quantity=add_qty,
+                    purchase_unit=source_unit,
+                    unit_price=None,
+                    conversion_factor=conversion_factor,
+                )
+                if conversion_factor:
+                    return (
+                        f"La última vez guardé que cada {format_unit(source_unit, 1)} de "
+                        f"{existing.name} equivale a {ChatService._fmt_num(conversion_factor)} "
+                        f"{format_unit(existing.unit, 2)}. ¿Lo uso para agregar este stock? "
+                        "Responde sí o dime la cantidad real."
+                    )
+                return (
+                    f"El catálogo indica que el contenido de cada {format_unit(source_unit, 1)} "
+                    f"de {existing.name} puede variar. ¿Cuánto trae en "
+                    f"{format_unit(existing.unit, 2)}? Por ejemplo: «30 unidades» o «125 gramos»."
+                )
+            else:
+                converted_add_qty = ChatService._convert_purchase_to_inventory(
+                    existing, add_qty, source_unit
+                )
             if converted_add_qty is None:
                 return (
                     f"No pude convertir {format_quantity_with_unit(add_qty, input_unit or existing.unit)} "
@@ -3171,15 +3733,59 @@ class ChatService:
         import json
         from app.models.schemas import MemoryCreate
         
-        inferred_unit = ChatService._infer_default_unit(name)
-        qty_for_new_unit = ChatService._convert_qty_between_units(qty, input_unit, inferred_unit)
-        if qty_for_new_unit is None:
-            qty_for_new_unit = qty
+        catalog_defaults = ProductCatalogService.find_defaults(name)
+        inferred_unit = (
+            catalog_defaults["inventory_unit"]
+            if catalog_defaults
+            else ChatService._infer_default_unit(name)
+        )
+        purchase_unit = (
+            catalog_defaults["purchase_unit"]
+            if catalog_defaults
+            else inferred_unit
+        )
+        source_unit = ChatService._normalize_unit_label(input_unit or inferred_unit) or inferred_unit
+        conversion_factor = (
+            catalog_defaults["conversion_factor"]
+            if catalog_defaults
+            else None
+        )
+        conversion_is_variable = bool(
+            catalog_defaults and catalog_defaults["conversion_is_variable"]
+        )
+        needs_conversion = False
+        if (
+            source_unit == purchase_unit
+            and source_unit != inferred_unit
+            and (conversion_is_variable or not conversion_factor)
+        ):
+            piece_count = ChatService._extract_unit_count_from_purchase(text_n)
+            if piece_count:
+                conversion_factor = piece_count / max(qty, 0.000001)
+                qty_for_new_unit = float(piece_count)
+            else:
+                qty_for_new_unit = 0.0
+                needs_conversion = True
+        else:
+            qty_for_new_unit = ChatService._convert_qty_between_units(
+                qty, source_unit, inferred_unit
+            )
+            if qty_for_new_unit is None:
+                qty_for_new_unit = qty
 
         _PENDING["action"] = "create_product"
         _PENDING["name"] = name
         _PENDING["qty"] = qty_for_new_unit
         _PENDING["unit"] = inferred_unit
+        _PENDING["category"] = (
+            catalog_defaults["category"] if catalog_defaults else ChatService.DEFAULT_CATEGORY
+        )
+        _PENDING["purchase_unit"] = purchase_unit
+        _PENDING["conversion_factor"] = conversion_factor
+        _PENDING["conversion_is_variable"] = conversion_is_variable
+        _PENDING["needs_conversion"] = needs_conversion
+        _PENDING["purchase_quantity"] = qty
+        _PENDING["conversion_purchase_unit"] = source_unit
 
         # Save pending state to DB for persistence across requests
         try:
@@ -3196,12 +3802,18 @@ class ChatService:
 
         qty_hint = (
             f" con {format_quantity_with_unit(qty_for_new_unit, inferred_unit)} de entrada"
-            if qty_for_new_unit > 0
+            if qty_for_new_unit > 0 and not needs_conversion
+            else ""
+        )
+        conversion_hint = (
+            f" El catálogo indica que compra por {source_unit} e inventario por "
+            f"{inferred_unit}; luego te preguntaré cuánto contiene el empaque."
+            if needs_conversion
             else ""
         )
         return (
             f"No tengo {name} en el inventario. "
-            f"¿Quieres que lo cree{qty_hint}? Dime sí o no."
+            f"¿Quieres que lo cree{qty_hint}?{conversion_hint} Dime sí o no."
         )
 
     @staticmethod
@@ -3231,7 +3843,10 @@ class ChatService:
             if not latest or latest.unit_price is None:
                 return f"Aún no tengo precio registrado para {product.name}."
 
-            if product.unit == "kilo":
+            price_unit = ChatService._normalize_unit_label(
+                latest.purchase_unit or product.purchase_unit or product.unit
+            ) or product.unit
+            if price_unit == "kilo":
                 half_kilo = ChatService._fmt_money(latest.unit_price * 0.5)
                 return (
                     f"El último precio registrado de {product.name} es {ChatService._fmt_money(latest.unit_price)} por kilo "
@@ -3240,7 +3855,7 @@ class ChatService:
 
             return (
                 f"El último precio registrado de {product.name} es "
-                f"{ChatService._fmt_money(latest.unit_price)} por {format_unit(product.unit, 1)}."
+                f"{ChatService._fmt_money(latest.unit_price)} por {format_unit(price_unit, 1)}."
             )
 
         for pattern in current_price_patterns:
@@ -3258,7 +3873,8 @@ class ChatService:
 
             current_price = ChatService._get_current_price_for_product(db, product)
             if current_price is not None:
-                if product.unit == "kilo":
+                price_unit = ChatService._get_current_price_unit_for_product(db, product)
+                if price_unit == "kilo":
                     half_kilo = ChatService._fmt_money(current_price * 0.5)
                     return (
                         f"El precio actual de {product.name} es {ChatService._fmt_money(current_price)} por kilo "
@@ -3266,7 +3882,7 @@ class ChatService:
                     )
                 return (
                     f"El precio actual de {product.name} es "
-                    f"{ChatService._fmt_money(current_price)} por {format_unit(product.unit, 1)}."
+                    f"{ChatService._fmt_money(current_price)} por {format_unit(price_unit, 1)}."
                 )
 
             latest = PurchaseService.get_latest_purchase_for_product(db, product)
@@ -3274,8 +3890,13 @@ class ChatService:
                 return f"Aún no tengo precio registrado para {product.name}."
 
             # Backward-compatible fallback: use latest historical price as current.
-            ChatService._set_current_price_for_product(db, product, latest.unit_price)
-            if product.unit == "kilo":
+            price_unit = ChatService._normalize_unit_label(
+                latest.purchase_unit or product.purchase_unit or product.unit
+            ) or product.unit
+            ChatService._set_current_price_for_product(
+                db, product, latest.unit_price, price_unit
+            )
+            if price_unit == "kilo":
                 half_kilo = ChatService._fmt_money(latest.unit_price * 0.5)
                 return (
                     f"El precio actual de {product.name} es {ChatService._fmt_money(latest.unit_price)} por kilo "
@@ -3283,17 +3904,17 @@ class ChatService:
                 )
             return (
                 f"El precio actual de {product.name} es "
-                f"{ChatService._fmt_money(latest.unit_price)} por {format_unit(product.unit, 1)}."
+                f"{ChatService._fmt_money(latest.unit_price)} por {format_unit(price_unit, 1)}."
             )
 
         if re.search(r"(?:producto\s+)?(?:que\s+)?cuesta\s+mas|más\s+caro|mas\s+caro", text_n):
             result = PurchaseService.get_most_expensive_product_by_latest_price(db)
             if not result:
                 return "Aún no tengo precios registrados para decirte qué producto cuesta más."
-            product, unit_price = result
+            product, unit_price, purchase_unit = result
             return (
                 f"Por último precio registrado, el producto que cuesta más es {product.name}: "
-                f"{ChatService._fmt_money(unit_price)} por {format_unit(product.unit, 1)}."
+                f"{ChatService._fmt_money(unit_price)} por {format_unit(purchase_unit, 1)}."
             )
 
         return None
@@ -3360,7 +3981,9 @@ class ChatService:
             previous_price = latest_before.unit_price if latest_before else None
 
         _, created_reference = PurchaseService.set_unit_price_without_stock(db, product, parsed_price)
-        ChatService._set_current_price_for_product(db, product, parsed_price)
+        ChatService._set_current_price_for_product(
+            db, product, parsed_price, product.purchase_unit or product.unit
+        )
 
         new_price_str = ChatService._fmt_money(parsed_price)
         if previous_price is None:
@@ -3414,6 +4037,96 @@ class ChatService:
             )
 
         return None
+
+    @staticmethod
+    def _extract_inventory_location(text_n: str) -> str | None:
+        normalized = ChatService._normalize(text_n)
+        for location, aliases in _INVENTORY_LOCATION_ALIASES.items():
+            if any(
+                re.search(rf"\b{re.escape(alias)}\b", normalized)
+                for alias in aliases
+            ):
+                return location
+
+        match = re.search(
+            r"\b(?:en|dentro\s+de|dentro\s+del|dentro\s+de\s+la)\s+"
+            r"(?:(?:el|la|los|las|mi|mis)\s+)?"
+            r"(?P<location>[\w-]+(?:\s+[\w-]+)?)\s*$",
+            normalized,
+        )
+        if not match:
+            return None
+        location = match.group("location").strip()
+        if location in {"casa", "hogar", "stock", "inventario", "lista"}:
+            return None
+        return location
+
+    @staticmethod
+    def _matches_inventory_location(product_location: str | None, requested: str) -> bool:
+        normalized_location = ChatService._normalize(product_location or "")
+        aliases = _INVENTORY_LOCATION_ALIASES.get(requested, (requested,))
+        return any(
+            re.search(rf"\b{re.escape(alias)}\b", normalized_location)
+            for alias in aliases
+        )
+
+    @staticmethod
+    def _try_products_by_category_query(db: Session, text_n: str) -> str | None:
+        categories = ProductCatalogService.category_mentions(text_n)
+        if not categories:
+            return None
+
+        requested_location = ChatService._extract_inventory_location(text_n)
+        if requested_location is None and not re.search(
+            r"\b(?:tengo|tienes|tenemos|hay|stock|inventario|productos?|lista|"
+            r"disponibles?|quedan|queda|muestra|muestrame|dime|ver)\b",
+            text_n,
+        ):
+            return None
+
+        products = [
+            product
+            for product in ProductService.list_products(db)
+            if (product.stock_current or 0) > 0
+            and any(
+                ProductCatalogService.matches_category(
+                    product.name,
+                    product.category,
+                    category,
+                )
+                for category in categories
+            )
+            and (
+                requested_location is None
+                or ChatService._matches_inventory_location(
+                    product.location,
+                    requested_location,
+                )
+            )
+        ]
+
+        category_label = " y ".join(categories)
+        location_label = (
+            f" en {requested_location}"
+            if requested_location
+            else ""
+        )
+        if not products:
+            return (
+                f"No tienes productos de {category_label} con stock disponible"
+                f"{location_label}."
+            )
+
+        lines = [
+            f"- {product.name}: "
+            f"{format_quantity_with_unit(product.stock_current, product.unit)} "
+            f"({product.location or 'sin ubicación'})"
+            for product in products
+        ]
+        return (
+            f"{category_label} con stock disponible{location_label}:\n"
+            + "\n".join(lines)
+        )
 
     @staticmethod
     def _try_products_without_location_query(db: Session, text_n: str) -> str | None:
@@ -3489,6 +4202,10 @@ class ChatService:
         return f"__current_price__::{product_id}"
 
     @staticmethod
+    def _current_price_unit_key(product_id: int) -> str:
+        return f"__current_price_unit__::{product_id}"
+
+    @staticmethod
     def _get_current_price_for_product(db: Session, product) -> float | None:
         item = MemoryService.get_by_key(db, ChatService._current_price_key(product.id))
         if not item:
@@ -3502,10 +4219,36 @@ class ChatService:
             return None
 
     @staticmethod
-    def _set_current_price_for_product(db: Session, product, unit_price: float) -> None:
+    def _get_current_price_unit_for_product(db: Session, product) -> str:
+        item = MemoryService.get_by_key(
+            db, ChatService._current_price_unit_key(product.id)
+        )
+        if item:
+            return ChatService._normalize_unit_label(item.value) or product.unit
+        return ChatService._normalize_unit_label(
+            product.purchase_unit or product.unit
+        ) or product.unit
+
+    @staticmethod
+    def _set_current_price_for_product(
+        db: Session,
+        product,
+        unit_price: float,
+        unit: str | None = None,
+    ) -> None:
         MemoryService.save_item(
             db,
             MemoryCreate(key=ChatService._current_price_key(product.id), value=str(float(unit_price))),
+        )
+        normalized_unit = ChatService._normalize_unit_label(
+            unit or product.purchase_unit or product.unit
+        ) or product.unit
+        MemoryService.save_item(
+            db,
+            MemoryCreate(
+                key=ChatService._current_price_unit_key(product.id),
+                value=normalized_unit,
+            ),
         )
 
     @staticmethod
@@ -5860,7 +6603,14 @@ class ChatService:
     @staticmethod
     def reply(db: Session, message: str) -> str:
         text = message.strip()
-        text_n = ChatService._normalize(text)
+        vocabulary_reply = ChatService._try_learn_vocabulary(db, text)
+        if vocabulary_reply:
+            return vocabulary_reply
+
+        text_n = UserVocabularyService.apply_to_text(
+            db,
+            ChatService._normalize(text),
+        )
         text_i = ChatService._canonicalize_intent_text(text_n)
 
         # 0. Pending confirmation takes priority
@@ -6003,6 +6753,11 @@ class ChatService:
         consume_reply = ChatService._try_buy_or_consume(db, text, text_i, consume=True)
         if consume_reply:
             return consume_reply
+
+        # 18.4 Inventory filtered by product category, stock, and optional location
+        category_inventory_reply = ChatService._try_products_by_category_query(db, text_i)
+        if category_inventory_reply:
+            return category_inventory_reply
 
         # 18.5 Product stock query (single product)
         stock_query_reply = ChatService._try_product_stock_query(db, text_i)

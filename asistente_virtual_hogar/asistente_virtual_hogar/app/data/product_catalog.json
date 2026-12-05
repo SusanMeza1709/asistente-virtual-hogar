@@ -1,0 +1,2261 @@
+[
+  {
+    "name": "Manzana roja",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Manzana verde",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Plátano de seda",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Plátano de isla",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Naranja",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Mandarina",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pera",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Mango",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Papaya",
+    "category": "Frutas",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Piña",
+    "category": "Frutas",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Sandía",
+    "category": "Frutas",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Melón",
+    "category": "Frutas",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Fresa",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Uva",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Limón",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Palta",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Durazno",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Ciruela",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Maracuyá",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Granadilla",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Coco",
+    "category": "Frutas",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Kiwi",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Arándanos",
+    "category": "Frutas",
+    "purchase_unit": "Bandeja",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Chirimoya",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Guanábana",
+    "category": "Frutas",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Lúcuma",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Aguaymanto",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Higo",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Membrillo",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Tuna",
+    "category": "Frutas",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Papa blanca",
+    "category": "Verduras",
+    "purchase_unit": "Saco",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Papa amarilla",
+    "category": "Verduras",
+    "purchase_unit": "Saco",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Papa huayro",
+    "category": "Verduras",
+    "purchase_unit": "Saco",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Camote",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Cebolla roja",
+    "category": "Verduras",
+    "purchase_unit": "Malla",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Cebolla blanca",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Tomate",
+    "category": "Verduras",
+    "purchase_unit": "Jaba",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Zanahoria",
+    "category": "Verduras",
+    "purchase_unit": "Saco",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Betarraga",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Ajo",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Cabeza",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Kion",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Lechuga",
+    "category": "Verduras",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Espinaca",
+    "category": "Verduras",
+    "purchase_unit": "Atado",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Apio",
+    "category": "Verduras",
+    "purchase_unit": "Atado",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según cantidad",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Brócoli",
+    "category": "Verduras",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Coliflor",
+    "category": "Verduras",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Pepino",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Zapallo",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Zapallito italiano",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pimiento",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Ají amarillo",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Ají limo",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Rocoto",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Vainita",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Arveja fresca",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Choclo",
+    "category": "Verduras",
+    "purchase_unit": "Saco",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Espárrago",
+    "category": "Verduras",
+    "purchase_unit": "Atado",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Rabanito",
+    "category": "Verduras",
+    "purchase_unit": "Atado",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según cantidad",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Poro",
+    "category": "Verduras",
+    "purchase_unit": "Atado",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según cantidad",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Nabo",
+    "category": "Verduras",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Culantro",
+    "category": "Verduras",
+    "purchase_unit": "Atado",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Perejil",
+    "category": "Verduras",
+    "purchase_unit": "Atado",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Hierbabuena",
+    "category": "Verduras",
+    "purchase_unit": "Atado",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Albahaca",
+    "category": "Verduras",
+    "purchase_unit": "Atado",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Champiñones",
+    "category": "Verduras",
+    "purchase_unit": "Bandeja",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Hongos secos",
+    "category": "Verduras",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pollo entero",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Pechuga de pollo",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Pierna de pollo",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Encuentro de pollo",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Alitas de pollo",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Carne de res",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Bistec de res",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Lomo fino",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Carne molida",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Costilla de res",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Carne de cerdo",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Chuleta de cerdo",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Panceta",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Tocino",
+    "category": "Carnes",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Jamón inglés",
+    "category": "Embutidos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Jamonada",
+    "category": "Embutidos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Hot dog",
+    "category": "Embutidos",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Chorizo",
+    "category": "Embutidos",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Salchicha",
+    "category": "Embutidos",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Morcilla",
+    "category": "Embutidos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Hamburguesa",
+    "category": "Carnes",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Nuggets",
+    "category": "Carnes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según bolsa",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Milanesa",
+    "category": "Carnes",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pavo",
+    "category": "Carnes",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Atún fresco",
+    "category": "Pescados",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Atún en conserva",
+    "category": "Conservas",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Lata",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Sardina en conserva",
+    "category": "Conservas",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Lata",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Caballa en conserva",
+    "category": "Conservas",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Lata",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Filete de pescado",
+    "category": "Pescados",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Bonito",
+    "category": "Pescados",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Jurel",
+    "category": "Pescados",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Corvina",
+    "category": "Pescados",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Trucha",
+    "category": "Pescados",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Salmón",
+    "category": "Pescados",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Langostinos",
+    "category": "Mariscos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Camarones",
+    "category": "Mariscos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Calamar",
+    "category": "Mariscos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Pulpo",
+    "category": "Mariscos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Conchas de abanico",
+    "category": "Mariscos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Choros",
+    "category": "Mariscos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Almejas",
+    "category": "Mariscos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Cangrejo",
+    "category": "Mariscos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Variable",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Arroz",
+    "category": "Abarrotes",
+    "purchase_unit": "Saco",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Azúcar blanca",
+    "category": "Abarrotes",
+    "purchase_unit": "Saco",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Azúcar rubia",
+    "category": "Abarrotes",
+    "purchase_unit": "Saco",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Harina sin preparar",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Harina preparada",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Fideos spaghetti",
+    "category": "Abarrotes",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Paquete",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Fideos tallarín",
+    "category": "Abarrotes",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Paquete",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Macarrones",
+    "category": "Abarrotes",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Paquete",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Lentejas",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Frejol canario",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Frejol negro",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Garbanzos",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Quinua",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Avena",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Maíz cancha",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Maíz para pop corn",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Chuño",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Chía",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Linaza",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Cebada",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Kiwicha",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pan molido",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Panko",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Maicena",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Cocoa",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Gelatina",
+    "category": "Abarrotes",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Sobre",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Levadura",
+    "category": "Abarrotes",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Polvo de hornear",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Sal",
+    "category": "Abarrotes",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Kilogramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Aceite vegetal",
+    "category": "Aceites",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Aceite de oliva",
+    "category": "Aceites",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Aceite de girasol",
+    "category": "Aceites",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Aceite de soya",
+    "category": "Aceites",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Vinagre blanco",
+    "category": "Salsas",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Vinagre tinto",
+    "category": "Salsas",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Mayonesa",
+    "category": "Salsas",
+    "purchase_unit": "Frasco",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Mayonesa industrial",
+    "category": "Salsas",
+    "purchase_unit": "Balde",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Kétchup",
+    "category": "Salsas",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Mostaza",
+    "category": "Salsas",
+    "purchase_unit": "Frasco",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Salsa de soya",
+    "category": "Salsas",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Salsa inglesa",
+    "category": "Salsas",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Salsa de ostión",
+    "category": "Salsas",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pasta de tomate",
+    "category": "Salsas",
+    "purchase_unit": "Lata",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Ají panca molido",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Ají amarillo en pasta",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Orégano",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pimienta",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Comino",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Canela",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Clavo de olor",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Paprika",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Curry",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Ajo molido",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Sal de mesa",
+    "category": "Condimentos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Leche evaporada",
+    "category": "Lácteos",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Lata",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Leche fresca",
+    "category": "Lácteos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Leche UHT",
+    "category": "Lácteos",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Leche condensada",
+    "category": "Lácteos",
+    "purchase_unit": "Lata",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Yogurt",
+    "category": "Lácteos",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Mantequilla",
+    "category": "Lácteos",
+    "purchase_unit": "Barra",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Margarina",
+    "category": "Lácteos",
+    "purchase_unit": "Pote",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Queso fresco",
+    "category": "Lácteos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Queso edam",
+    "category": "Lácteos",
+    "purchase_unit": "Kilogramo",
+    "inventory_unit": "Gramo",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Queso mozzarella",
+    "category": "Lácteos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Queso parmesano",
+    "category": "Lácteos",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Crema de leche",
+    "category": "Lácteos",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Manjar blanco",
+    "category": "Lácteos",
+    "purchase_unit": "Pote",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Huevos",
+    "category": "Huevos",
+    "purchase_unit": "Jaba",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según jaba",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Clara de huevo",
+    "category": "Huevos",
+    "purchase_unit": "Litro",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Yema de huevo",
+    "category": "Huevos",
+    "purchase_unit": "Litro",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": 1000.0,
+    "conversion_rule": "1000",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Pan francés",
+    "category": "Panadería",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según bolsa",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pan de molde",
+    "category": "Panadería",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Rebanada",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pan hamburguesa",
+    "category": "Panadería",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pan hot dog",
+    "category": "Panadería",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Croissant",
+    "category": "Panadería",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Torta",
+    "category": "Pastelería",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Porción",
+    "conversion_factor": null,
+    "conversion_rule": "Según porciones",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Queque",
+    "category": "Pastelería",
+    "purchase_unit": "Unidad",
+    "inventory_unit": "Porción",
+    "conversion_factor": null,
+    "conversion_rule": "Según porciones",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Galletas",
+    "category": "Panadería",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Chocolate cobertura",
+    "category": "Pastelería",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Chispas de chocolate",
+    "category": "Pastelería",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Esencia de vainilla",
+    "category": "Pastelería",
+    "purchase_unit": "Frasco",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Coco rallado",
+    "category": "Pastelería",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Crema chantilly",
+    "category": "Pastelería",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Fondant",
+    "category": "Pastelería",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Masa hojaldre",
+    "category": "Pastelería",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Agua mineral 625 ml",
+    "category": "Bebidas",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Botella",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Agua mineral 2 litros",
+    "category": "Bebidas",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Botella",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Gaseosa personal",
+    "category": "Bebidas",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Botella",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Gaseosa 1 litro",
+    "category": "Bebidas",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Botella",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Gaseosa 3 litros",
+    "category": "Bebidas",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Botella",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Jugo en caja",
+    "category": "Bebidas",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Néctar",
+    "category": "Bebidas",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Bebida energética",
+    "category": "Bebidas",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Lata",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Café instantáneo",
+    "category": "Bebidas",
+    "purchase_unit": "Frasco",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Café molido",
+    "category": "Bebidas",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Té filtrante",
+    "category": "Bebidas",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Sobre",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Manzanilla filtrante",
+    "category": "Bebidas",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Sobre",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Chocolate para taza",
+    "category": "Bebidas",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Tableta",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pulpa de fruta",
+    "category": "Bebidas",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Jarabe",
+    "category": "Bebidas",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Papas prefritas",
+    "category": "Congelados",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Hamburguesas congeladas",
+    "category": "Congelados",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Nuggets congelados",
+    "category": "Congelados",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según bolsa",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Arvejas congeladas",
+    "category": "Congelados",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Choclo congelado",
+    "category": "Congelados",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Fresas congeladas",
+    "category": "Congelados",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pulpa de mango",
+    "category": "Congelados",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Pulpa de maracuyá",
+    "category": "Congelados",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Helado",
+    "category": "Congelados",
+    "purchase_unit": "Balde",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Empanadas congeladas",
+    "category": "Congelados",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Tequeños",
+    "category": "Congelados",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según bolsa",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Masa wantán",
+    "category": "Congelados",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Detergente",
+    "category": "Limpieza",
+    "purchase_unit": "Bolsa",
+    "inventory_unit": "Gramo",
+    "conversion_factor": null,
+    "conversion_rule": "Según peso",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Lejía",
+    "category": "Limpieza",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Lavavajilla",
+    "category": "Limpieza",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Desinfectante",
+    "category": "Limpieza",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Limpiavidrios",
+    "category": "Limpieza",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Desengrasante",
+    "category": "Limpieza",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Jabón líquido",
+    "category": "Limpieza",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Alcohol",
+    "category": "Limpieza",
+    "purchase_unit": "Botella",
+    "inventory_unit": "Mililitro",
+    "conversion_factor": null,
+    "conversion_rule": "Según contenido",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Ambientador",
+    "category": "Limpieza",
+    "purchase_unit": "Aerosol",
+    "inventory_unit": "Unidad",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Esponja",
+    "category": "Limpieza",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Guantes",
+    "category": "Limpieza",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Par",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Bolsas de basura",
+    "category": "Limpieza",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Papel toalla",
+    "category": "Limpieza",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Rollo",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Papel higiénico",
+    "category": "Limpieza",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Rollo",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Paño de limpieza",
+    "category": "Limpieza",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Bolsa plástica",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Bolsa kraft",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Taper descartable",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Envase de tecnopor",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Vaso descartable",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Tapa para vaso",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Sorbete",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Cubiertos descartables",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Servilletas",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Film plástico",
+    "category": "Descartables",
+    "purchase_unit": "Rollo",
+    "inventory_unit": "Rollo",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Papel aluminio",
+    "category": "Descartables",
+    "purchase_unit": "Rollo",
+    "inventory_unit": "Rollo",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Papel manteca",
+    "category": "Descartables",
+    "purchase_unit": "Rollo",
+    "inventory_unit": "Rollo",
+    "conversion_factor": 1.0,
+    "conversion_rule": "1",
+    "conversion_is_variable": false
+  },
+  {
+    "name": "Envase de salsa",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Caja para pizza",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Palitos de brocheta",
+    "category": "Descartables",
+    "purchase_unit": "Paquete",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según paquete",
+    "conversion_is_variable": true
+  },
+  {
+    "name": "Palillos",
+    "category": "Descartables",
+    "purchase_unit": "Caja",
+    "inventory_unit": "Unidad",
+    "conversion_factor": null,
+    "conversion_rule": "Según caja",
+    "conversion_is_variable": true
+  }
+]

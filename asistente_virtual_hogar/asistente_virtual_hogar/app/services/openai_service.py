@@ -6,6 +6,7 @@ import urllib.request
 from sqlalchemy.orm import Session
 
 from app.models.schemas import MemoryCreate
+from app.services.catalog_service import ProductCatalogService
 from app.services.memory_service import MemoryService
 from app.services.product_service import ProductService
 from app.utils.quantity_format import format_quantity_with_unit
@@ -27,16 +28,34 @@ class OpenAIService:
         from app.services.chat_service import ChatService
 
         products = ", ".join(
-            f"{product.name} ({format_quantity_with_unit(product.stock_current, product.unit)})"
+            (
+                f"{product.name} (categoría: "
+                f"{ProductCatalogService.infer_category(product.name, product.category) or 'sin clasificar'}; "
+                "stock: "
+                f"{format_quantity_with_unit(product.stock_current, product.unit)}; "
+                f"compra: {product.purchase_unit or product.unit}; "
+                f"inventario: {product.unit}; "
+                f"factor: {product.conversion_factor or 'sin configurar'}"
+                f"{', variable' if product.conversion_is_variable else ''}; "
+                "presentaciones: "
+                + ", ".join(
+                    f"{option.unit}={option.conversion_factor or 'variable'}"
+                    for option in product.purchase_units
+                )
+                + ")"
+            )
             for product in ProductService.list_products(db)
         )[:3000]
+        catalog_context = ProductCatalogService.format_context(
+            ProductCatalogService.relevant_entries(message)
+        )[:1800]
         memories = "\n".join(
             f"- {item.key}: {item.value}"
             for item in MemoryService.list_items(db)
         )[:2000]
 
         allowed = (
-            "add_inventory, buy, consume, delete_inventory, update_location, update_unit, "
+            "add_inventory, buy, consume, delete_inventory, update_location, update_unit, unit_options, "
             "save_memory, inventory_query, shopping_list, expense_query, "
             "daily_summary, recipe, chat"
         )
@@ -46,6 +65,14 @@ class OpenAIService:
             f"{allowed}. No inventes cantidades; usa 1 si no se indicó. "
             "update_unit requiere name y unit; interpreta sinónimos y unidades coloquiales "
             "como kilos, gramos, litros, unidades, cajas o paquetes. "
+            "Usa el catálogo como guía inicial de categorías y unidades, pero prioriza "
+            "la configuración guardada para el producto. No inventes factores marcados "
+            "como variables; si el usuario los confirma o corrige, usa ese valor guardado. "
+            "La unidad de compra y la unidad de inventario pueden ser distintas. "
+            "Para consultas por categoría, respeta la categoría del inventario y muestra solo "
+            "productos con stock mayor que cero; si se indica una ubicación, filtra también por ella. "
+            "Si el usuario quiere cambiar o elegir una unidad pero no indica la unidad destino, "
+            "usa unit_options con el nombre del producto; no elijas ni cambies la unidad por tu cuenta. "
             "Interpreta paráfrasis, sinónimos y formas coloquiales; no exijas que el usuario "
             "use una frase exacta. Para update_location, identifica el producto y el nuevo "
             "lugar solo si ambos están claros en el mensaje, y usa el nombre del inventario "
@@ -62,7 +89,14 @@ class OpenAIService:
             "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": prompt},
-                {"role": "user", "content": f"Inventario: {products or 'vacío'}\nMemorias:\n{memories or 'ninguna'}\nMensaje: {message}"},
+                {
+                    "role": "user",
+                    "content": (
+                        f"Inventario y preferencias guardadas: {products or 'vacío'}\n"
+                        f"Catálogo relevante: {catalog_context or 'sin coincidencias'}\n"
+                        f"Memorias: {memories or 'ninguna'}\nMensaje: {message}"
+                    ),
+                },
             ],
         }
         request = urllib.request.Request(
@@ -88,13 +122,22 @@ class OpenAIService:
         except (TypeError, ValueError):
             quantity = 1.0
         qty_text = ChatService._fmt_num(quantity)
+        input_unit = str(parsed.get("unit") or "").strip(" ,.-")[:30]
 
         if action == "add_inventory" and name:
-            canonical = f"agrega {qty_text} {name}"
+            canonical = (
+                f"agrega {qty_text} {input_unit} {name}"
+                if input_unit
+                else f"agrega {qty_text} {name}"
+            )
             return ChatService._try_add_or_create(db, canonical, ChatService._normalize(canonical))
 
         if action == "buy" and name:
-            canonical = f"comprar {qty_text} {name}"
+            canonical = (
+                f"comprar {qty_text} {input_unit} {name}"
+                if input_unit
+                else f"comprar {qty_text} {name}"
+            )
             try:
                 unit_price = float(parsed.get("unit_price"))
             except (TypeError, ValueError):
@@ -122,6 +165,14 @@ class OpenAIService:
             if unit:
                 canonical = f"cambia la unidad de {name} a {unit}"
                 return ChatService._try_update_product_unit(db, ChatService._normalize(canonical))
+            return ChatService._try_update_product_unit(
+                db, ChatService._normalize(f"cambia la unidad de {name}")
+            )
+
+        if action == "unit_options" and name:
+            return ChatService._try_update_product_unit(
+                db, ChatService._normalize(f"cambia la unidad de {name}")
+            )
 
         if action == "save_memory":
             key = str(parsed.get("memory_key") or "").strip(" ,.-")[:120]

@@ -5,6 +5,7 @@ from app.database.connection import get_db
 from app.models.schemas import ChatMessage, ChatResponse
 from app.services.chat_service import ChatService
 from app.services.openai_service import OpenAIService
+from app.services.user_vocabulary_service import UserVocabularyService
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
@@ -13,7 +14,11 @@ router = APIRouter(prefix="/chat", tags=["Chat"])
 def chat(payload: ChatMessage, db: Session = Depends(get_db)):
     try:
         local_reply = ChatService.reply(db, payload.message)
-        normalized_message = ChatService._normalize(payload.message)
+        interpreted_message = UserVocabularyService.apply_to_text(
+            db,
+            payload.message,
+        )
+        normalized_message = ChatService._normalize(interpreted_message)
         location_intent = ChatService._contains_any(
             normalized_message,
             (
@@ -80,7 +85,7 @@ def chat(payload: ChatMessage, db: Session = Depends(get_db)):
             OpenAIService.available()
             and (unclear_reply or unresolved_location or unresolved_unit)
         ):
-            ai_reply = OpenAIService.interpret(db, payload.message)
+            ai_reply = OpenAIService.interpret(db, interpreted_message)
             if ai_reply:
                 return ChatResponse(reply=ai_reply)
         return ChatResponse(reply=local_reply)

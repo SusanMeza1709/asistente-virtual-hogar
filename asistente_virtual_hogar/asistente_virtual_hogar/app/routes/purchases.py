@@ -14,4 +14,7 @@ def register_purchase(payload: PurchaseCreate, db: Session = Depends(get_db)):
     product = ProductService.get_by_name(db, payload.product_name)
     if not product:
         raise HTTPException(status_code=404, detail="Producto no encontrado.")
-    return PurchaseService.register_purchase(db, product, payload)
+    try:
+        return PurchaseService.register_purchase(db, product, payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

@@ -4,10 +4,30 @@ from typing import Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class PurchaseUnitCreate(BaseModel):
+    unit: str = Field(..., min_length=1, max_length=30)
+    conversion_factor: Optional[float] = Field(default=None, gt=0)
+    conversion_is_variable: bool = False
+    is_default: bool = False
+
+
+class PurchaseUnitResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    unit: str
+    conversion_factor: Optional[float]
+    conversion_is_variable: bool
+    is_default: bool
+
+
 class ProductCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     category: Optional[str] = Field(default=None, max_length=80)
     unit: str = Field(default="unidad", max_length=20)
+    purchase_unit: Optional[str] = Field(default=None, max_length=30)
+    conversion_factor: Optional[float] = Field(default=None, gt=0)
+    conversion_is_variable: bool = False
+    purchase_units: list[PurchaseUnitCreate] = Field(default_factory=list)
     stock_current: float = Field(default=0, ge=0)
     stock_minimum: float = Field(default=1, ge=0)
     location: Optional[str] = Field(default=None, max_length=50)
@@ -17,6 +37,10 @@ class ProductCreate(BaseModel):
 class ProductUpdate(BaseModel):
     category: Optional[str] = Field(default=None, max_length=80)
     unit: Optional[str] = Field(default=None, max_length=20)
+    purchase_unit: Optional[str] = Field(default=None, max_length=30)
+    conversion_factor: Optional[float] = Field(default=None, gt=0)
+    conversion_is_variable: Optional[bool] = None
+    purchase_units: Optional[list[PurchaseUnitCreate]] = None
     stock_current: Optional[float] = Field(default=None, ge=0)
     stock_minimum: Optional[float] = Field(default=None, ge=0)
     location: Optional[str] = Field(default=None, max_length=50)
@@ -31,6 +55,10 @@ class ProductResponse(BaseModel):
     name: str
     category: Optional[str]
     unit: str
+    purchase_unit: Optional[str]
+    conversion_factor: Optional[float]
+    conversion_is_variable: bool
+    purchase_units: list[PurchaseUnitResponse] = Field(default_factory=list)
     stock_current: float
     stock_minimum: float
     location: Optional[str]
@@ -43,6 +71,8 @@ class ProductResponse(BaseModel):
 class PurchaseCreate(BaseModel):
     product_name: str = Field(..., min_length=1, max_length=120)
     quantity: float = Field(..., gt=0)
+    purchase_unit: Optional[str] = Field(default=None, max_length=30)
+    inventory_quantity: Optional[float] = Field(default=None, gt=0)
     unit_price: Optional[float] = Field(default=None, ge=0)
     store: Optional[str] = Field(default=None, max_length=120)
     purchased_at: Optional[datetime] = None
@@ -54,6 +84,8 @@ class PurchaseResponse(BaseModel):
     id: int
     product_id: int
     quantity: float
+    purchase_unit: Optional[str]
+    inventory_quantity: Optional[float]
     unit_price: Optional[float]
     store: Optional[str]
     purchased_at: datetime

@@ -88,20 +88,44 @@ Endpoints en producción:
 
 El reconocimiento de voz del navegador requiere HTTPS en la mayoría de dispositivos móviles. Render ya entrega HTTPS, por eso `/voz` funciona mejor allí que en red local sin certificado.
 
-## Configurar WhatsApp automatico (Twilio)
+## Configurar OpenAI
 
-Para que el comando "enviame la lista por WhatsApp automatico" envie el mensaje de verdad (sin link manual), configura Twilio en Render.
+El chat usa las reglas existentes primero y OpenAI solo como interpretación fallback cuando el texto no coincide con una regla conocida.
 
-1. En Twilio, activa WhatsApp Sandbox (o usa un numero de WhatsApp Business aprobado).
-2. Copia estos datos de Twilio:
-  - `TWILIO_ACCOUNT_SID`
-  - `TWILIO_AUTH_TOKEN`
-  - `TWILIO_WHATSAPP_FROM` (ejemplo: `whatsapp:+14155238886`)
-3. En Render, abre tu servicio web y agrega esas 3 variables en **Environment**.
-4. Haz redeploy del servicio.
-5. Si usas Sandbox, une tu numero enviando el codigo `join ...` al numero de sandbox.
+En Render, agrega:
 
-Despues de eso, en el chat:
+- `OPENAI_API_KEY`: clave secreta de OpenAI.
+- `OPENAI_MODEL`: opcional; por defecto usa `gpt-4o-mini`.
+
+Ejemplos que OpenAI puede adaptar:
+
+- `Pon tres botellas de leche en la cocina`
+- `Hoy compré dos panes y me costaron 8 soles`
+- `Ya gasté una lata de atún`
+- `Cambia el arroz al estante superior`
+
+OpenAI convierte el mensaje en una intención estructurada. La modificación real sigue pasando por los servicios locales de inventario, compras y memoria.
+
+## Configurar WhatsApp automático con Meta
+
+El proyecto usa directamente WhatsApp Cloud API de Meta, sin Twilio ni otro intermediario.
+
+En Meta for Developers:
+
+1. Crea una app y agrega el producto WhatsApp.
+2. Vincula o registra el número de WhatsApp Business.
+3. Copia el Phone Number ID y genera un Access Token permanente.
+4. Configura el webhook con `https://TU-DOMINIO.onrender.com/integrations/whatsapp/webhook`.
+
+En Render, configura:
+
+- `META_WHATSAPP_ACCESS_TOKEN`
+- `META_WHATSAPP_PHONE_NUMBER_ID`
+- `META_WHATSAPP_API_VERSION`: opcional, por defecto `v23.0`
+- `META_WHATSAPP_VERIFY_TOKEN`: coincide con el token usado en Meta.
+- `META_WHATSAPP_APP_SECRET`: opcional, recomendado para validar firmas.
+
+Desde el chat:
 
 - `mi numero de whatsapp es 926342398`
 - `enviame la lista por whatsapp automatico`

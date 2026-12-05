@@ -1113,10 +1113,63 @@ class LGThinQService:
         current_state_raw = status_dict.get("currentState", status_dict.get("runState", status_dict.get("state", "UNKNOWN")))
         current_state = LGThinQService._extract_scalar_value(current_state_raw).upper() or "UNKNOWN"
         
-        # Check if device is in a controllable state
+        def _send_operation(operation_mode: str) -> tuple[bool, str]:
+            command_path_local = f"/devices/{urllib.parse.quote(device_id)}/control"
+            payloads_local = [
+                {
+                    "location": {"locationName": "MAIN"},
+                    "operation": {"washerOperationMode": operation_mode},
+                },
+                {
+                    "operation": {"washerOperationMode": operation_mode},
+                },
+            ]
+            last_err = ""
+            for payload in payloads_local:
+                payload_json = json.dumps(payload)
+                for country in LGThinQService._country_candidates():
+                    request = urllib.request.Request(
+                        f"{base_url}{command_path_local}",
+                        data=payload_json.encode("utf-8"),
+                        method="POST",
+                    )
+                    request.add_header("Authorization", f"Bearer {pat}")
+                    request.add_header("Accept", "application/json")
+                    request.add_header("Content-Type", "application/json")
+                    request.add_header("x-message-id", LGThinQService._message_id())
+                    request.add_header("x-country", country)
+                    request.add_header("x-client-id", LGThinQService._client_id())
+                    request.add_header("x-api-key", LGThinQService._api_key())
+                    request.add_header("x-service-phase", "OP")
+                    try:
+                        with urllib.request.urlopen(request, timeout=20) as response:
+                            response.read()
+                            return True, "OK"
+                    except urllib.error.HTTPError as exc:
+                        body = ""
+                        try:
+                            body = exc.read().decode("utf-8", errors="replace")[:240]
+                        except Exception:
+                            pass
+                        last_err = f"HTTP {exc.code}: {body}"
+                        if exc.code == 401:
+                            continue
+                        break
+            return False, last_err or "No se pudo ejecutar comando de operación."
+
+        # Check if device is in a controllable state.
+        # If it's sleeping, try WAKE_UP first (required by some models before Remote Start works).
         if current_state in LGThinQService._UNCONTROLLABLE_STATES:
-            translated_state = LGThinQService._translate_state(current_state)
-            return False, f"La lavadora está en {translated_state} — no se puede iniciar un ciclo ahora."
+            if current_state == "SLEEP":
+                wake_ok, _ = _send_operation("WAKE_UP")
+                if wake_ok:
+                    ok2, _, status2, _ = LGThinQService.get_device_status(db)
+                    if ok2 and status2:
+                        current_state_raw = status2.get("currentState", status2.get("runState", status2.get("state", "UNKNOWN")))
+                        current_state = LGThinQService._extract_scalar_value(current_state_raw).upper() or "UNKNOWN"
+            if current_state in LGThinQService._UNCONTROLLABLE_STATES:
+                translated_state = LGThinQService._translate_state(current_state)
+                return False, f"La lavadora está en {translated_state}. Activa Inicio Remoto en el panel y vuelve a intentarlo."
         
         command_path = f"/devices/{urllib.parse.quote(device_id)}/control"
         cycle_upper = str(cycle_type or "NORMAL").upper()

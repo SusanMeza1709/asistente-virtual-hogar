@@ -12,11 +12,19 @@ services:
         fromDatabase:
           name: asistente-virtual-hogar-db
           property: connectionString
-      - key: TWILIO_ACCOUNT_SID
+      - key: OPENAI_API_KEY
         sync: false
-      - key: TWILIO_AUTH_TOKEN
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: META_WHATSAPP_ACCESS_TOKEN
         sync: false
-      - key: TWILIO_WHATSAPP_FROM
+      - key: META_WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: META_WHATSAPP_API_VERSION
+        value: v23.0
+      - key: META_WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: META_WHATSAPP_APP_SECRET
         sync: false
       - key: LGTHINQ_API_BASE_URL
         sync: false

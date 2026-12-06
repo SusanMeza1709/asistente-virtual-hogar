@@ -52,6 +52,10 @@ class OpenAIService:
         return bool((os.getenv("OPENAI_API_KEY") or "").strip())
 
     @staticmethod
+    def model_name() -> str:
+        return (os.getenv("OPENAI_MODEL") or "").strip() or "gpt-4o-mini"
+
+    @staticmethod
     def _learn_aliases_from_response(
         db: Session,
         message: str,
@@ -264,7 +268,7 @@ class OpenAIService:
             if item.get("role") in {"user", "assistant"}
         ]
         payload = {
-            "model": (os.getenv("OPENAI_MODEL") or "gpt-4o-mini").strip(),
+            "model": OpenAIService.model_name(),
             "temperature": 0,
             "response_format": {"type": "json_object"},
             "messages": [
@@ -287,9 +291,10 @@ class OpenAIService:
                 result = json.loads(response.read().decode("utf-8"))
             parsed = json.loads(result["choices"][0]["message"]["content"])
         except Exception as exc:
-            logger.warning("OpenAI fallback failed: %s", exc)
+            logger.warning("OpenAI interpretation failed: %s", exc)
             return None
 
+        logger.info("OpenAI interpreted a message with model %s", payload["model"])
         action = str(parsed.get("action") or "chat").strip().lower()
         name = str(parsed.get("name") or "").strip(" ,.-")[:120]
         learned_aliases = OpenAIService._learn_aliases_from_response(

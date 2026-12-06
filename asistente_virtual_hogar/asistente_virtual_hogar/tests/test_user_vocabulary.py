@@ -162,6 +162,25 @@ class UserVocabularyTests(unittest.TestCase):
                     ChatMessage(message="agrega 3 huevito"),
                     self.db,
                 )
+                urlopen_mock.return_value.__enter__.return_value.read.return_value = (
+                    json.dumps(
+                        {
+                            "choices": [
+                                {
+                                    "message": {
+                                        "content": json.dumps(
+                                            {
+                                                "action": "add_inventory",
+                                                "name": "huevitos",
+                                                "quantity": 2,
+                                            }
+                                        )
+                                    }
+                                }
+                            ]
+                        }
+                    ).encode("utf-8")
+                )
                 second_result = chat_route(
                     ChatMessage(message="agrega 2 huevitos"),
                     self.db,
@@ -171,7 +190,7 @@ class UserVocabularyTests(unittest.TestCase):
         self.assertEqual(eggs.stock_current, 9)
         self.assertIn("Huevos", first_result.reply)
         self.assertIn("Huevos", second_result.reply)
-        self.assertEqual(urlopen_mock.call_count, 1)
+        self.assertEqual(urlopen_mock.call_count, 2)
         self.assertEqual(UserVocabularyService.list_aliases(self.db), {"huevito": "huevos"})
         self.assertIsNone(
             self.db.query(MemoryItem).filter_by(key="__pending_create__").first()

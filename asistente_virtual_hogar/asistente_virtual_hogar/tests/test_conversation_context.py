@@ -30,6 +30,38 @@ class ConversationContextTests(unittest.TestCase):
         self.engine.dispose()
         self.temporary_directory.cleanup()
 
+    def test_openai_interprets_clear_commands_when_configured(self) -> None:
+        with patch("app.routes.chat.OpenAIService.available", return_value=True):
+            with patch(
+                "app.routes.chat.OpenAIService.interpret",
+                return_value="OpenAI interpretó el mensaje.",
+            ) as interpret_mock:
+                with patch(
+                    "app.routes.chat.ChatService.reply",
+                    side_effect=AssertionError("Local rules should not run first"),
+                ):
+                    response = chat_route(
+                        ChatMessage(message="agrega tres kilos de arroz"),
+                        self.db,
+                    )
+
+        self.assertEqual(response.reply, "OpenAI interpretó el mensaje.")
+        interpret_mock.assert_called_once()
+
+    def test_chat_status_reports_openai_configuration_without_exposing_key(self) -> None:
+        from app.routes.chat import chat_status
+
+        with patch.dict(
+            "os.environ",
+            {"OPENAI_API_KEY": "test-key", "OPENAI_MODEL": "test-model"},
+        ):
+            status = chat_status()
+
+        self.assertEqual(
+            status,
+            {"openai_configured": True, "model": "test-model"},
+        )
+
     def test_followup_interpretation_receives_only_its_conversation_history(self) -> None:
         sugar = ProductService.create_product(
             self.db,

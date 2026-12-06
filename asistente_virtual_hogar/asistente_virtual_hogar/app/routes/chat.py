@@ -22,6 +22,15 @@ def delete_conversation(
     return Response(status_code=204)
 
 
+@router.get("/status")
+def chat_status():
+    configured = OpenAIService.available()
+    return {
+        "openai_configured": configured,
+        "model": OpenAIService.model_name() if configured else None,
+    }
+
+
 @router.post("", response_model=ChatResponse)
 def chat(payload: ChatMessage, db: Session = Depends(get_db)):
     conversation_id = payload.conversation_id or uuid4()
@@ -38,135 +47,28 @@ def chat(payload: ChatMessage, db: Session = Depends(get_db)):
             payload.message,
         )
         normalized_message = ChatService._normalize(interpreted_message)
-        contextual_followup = bool(
-            history
-            and ChatService._contains_any(
-                normalized_message,
-                (
-                    "tambien",
-                    "ademas",
-                    "lo mismo",
-                    "igual que antes",
-                    "como antes",
-                    "esa unidad",
-                    "esa cantidad",
-                    "lo anterior",
-                ),
-            )
-        )
-        if contextual_followup and OpenAIService.available():
-            contextual_reply = OpenAIService.interpret(
+        local_reply = ChatService._try_learn_vocabulary(db, payload.message)
+
+        if local_reply is None:
+            pending_reply = ChatService._try_pending_confirmation(
                 db,
-                interpreted_message,
-                history,
+                normalized_message,
             )
-            if contextual_reply:
-                ConversationService.add_turn(
+            if pending_reply and not pending_reply.startswith("Antes de seguir:"):
+                local_reply = pending_reply
+            else:
+                ai_reply = None
+                if OpenAIService.available():
+                    ai_reply = OpenAIService.interpret(
+                        db,
+                        interpreted_message,
+                        history,
+                    )
+                local_reply = ai_reply or pending_reply or ChatService.reply(
                     db,
-                    conversation_id,
-                    "assistant",
-                    contextual_reply,
-                )
-                return ChatResponse(
-                    reply=contextual_reply,
-                    conversation_id=conversation_id,
+                    payload.message,
                 )
 
-        local_reply = ChatService.reply(db, payload.message)
-        location_intent = ChatService._contains_any(
-            normalized_message,
-            (
-                "ubicacion",
-                "lugar",
-                "mueve",
-                "mover",
-                "pon",
-                "poner",
-                "guarda",
-                "guardar",
-                "almacena",
-                "almacenar",
-                "coloca",
-                "colocar",
-                "deja",
-                "dejar",
-                "ubica",
-                "ubicar",
-                "refrigerador",
-                "refrigeradora",
-                "refri",
-                "nevera",
-                "frigorifico",
-            ),
-        )
-        unit_intent = ChatService._contains_any(
-            normalized_message,
-            (
-                "unidad",
-                "medida",
-                "kilo",
-                "kilogramo",
-                "gramo",
-                "litro",
-                "mililitro",
-                "docena",
-                "tarro",
-                "caja",
-                "paquete",
-                "bolsa",
-                "botella",
-                "lata",
-                "frasco",
-                "pieza",
-                "libra",
-                "onza",
-            ),
-        )
-        product_action_intent = ChatService._contains_any(
-            normalized_message,
-            ChatService.ACTION_ADD + ChatService.ACTION_BUY + ChatService.ACTION_CONSUME,
-        )
-        unclear_reply = (
-            local_reply.startswith("No te seguí del todo")
-            or local_reply.startswith("No logré interpretar")
-            or local_reply.startswith("No te entendí bien")
-        )
-        unresolved_product = product_action_intent and local_reply.startswith(
-            ("No tengo ", "No encontré ")
-        )
-        pending_create_interrupted_command = (
-            product_action_intent
-            and local_reply.startswith("Antes de seguir:")
-            and not ChatService._contains_any(
-                normalized_message,
-                ("si", "no", "cancelar", "cancela", "confirmar", "confirmo"),
-            )
-        )
-        unresolved_location = location_intent and (
-            local_reply.startswith("No encontré")
-            or local_reply.startswith("Entendí que quieres cambiar una ubicación")
-        )
-        unresolved_unit = unit_intent and (
-            local_reply.startswith("No encontré")
-            or local_reply.startswith("Entendí que quieres cambiar la unidad")
-        )
-        if (
-            OpenAIService.available()
-            and (
-                unclear_reply
-                or unresolved_product
-                or pending_create_interrupted_command
-                or unresolved_location
-                or unresolved_unit
-            )
-        ):
-            ai_reply = OpenAIService.interpret(
-                db,
-                interpreted_message,
-                history,
-            )
-            if ai_reply:
-                local_reply = ai_reply
         ConversationService.add_turn(
             db,
             conversation_id,

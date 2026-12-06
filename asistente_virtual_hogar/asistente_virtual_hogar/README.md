@@ -90,7 +90,7 @@ El reconocimiento de voz del navegador requiere HTTPS en la mayoría de disposit
 
 ## Configurar OpenAI
 
-El chat usa reglas locales para las órdenes conocidas y OpenAI como intérprete de lenguaje natural cuando la orden no coincide, está incompleta o depende del contexto reciente. Para interpretar paráfrasis y referencias entre mensajes se necesita `OPENAI_API_KEY`.
+Con `OPENAI_API_KEY` configurada, OpenAI interpreta los mensajes del chat como primera opción, incluso las órdenes claras; las reglas locales quedan como respaldo si la API no está disponible o no logra interpretar el mensaje. La enseñanza explícita de vocabulario y las confirmaciones pendientes se procesan localmente para proteger esos flujos. Sin la clave, el chat usa las reglas locales.
 
 En Render, agrega:
 
@@ -106,6 +106,8 @@ Ejemplos que OpenAI puede adaptar:
 
 OpenAI convierte el mensaje en una intención estructurada. La modificación real sigue pasando por los servicios locales de inventario, compras y memoria.
 
+Consulta `/chat/status` para comprobar si el servidor detecta una clave configurada y qué modelo tiene seleccionado. Esto no valida que la clave sea válida ni que tenga crédito. Al interpretar cada mensaje con OpenAI, pueden aumentar el costo y el tiempo de respuesta.
+
 Las interfaces `/voz` y `/panel` conservan un `conversation_id` para que mensajes de la misma conversación compartan contexto, por ejemplo «agrega 5 kilos de azúcar» seguido de «también 3 de arroz». El servidor envía hasta los 20 mensajes recientes al intérprete y conserva hasta 100 mensajes por conversación. El contexto es independiente entre IDs; usa «Limpiar historial» en voz o «Nueva conversación» en el panel para borrar el anterior. Los clientes de la API deben reutilizar el `conversation_id` recibido en la respuesta.
 
 ## Catálogo maestro y aprendizaje del usuario
@@ -120,7 +122,7 @@ La unidad de compra y la unidad de inventario son independientes. Un producto pu
 
 Puedes enseñarle vocabulario de tu hogar con frases como «cuando diga manzanita, me refiero a manzana roja» o «cuando diga hielera, me refiero a refrigerador». Guarda la equivalencia y la aplica en mensajes posteriores para interpretar nombres de productos, acciones, unidades o ubicaciones. Si vuelves a enseñar la misma palabra con otro significado, actualiza lo aprendido.
 
-Con `OPENAI_API_KEY` configurada, el fallback también puede aprender automáticamente equivalencias nuevas cuando el mensaje las permite inferir con alta confianza y apuntan a productos, categorías, acciones, unidades o ubicaciones conocidas. Las propuestas se validan antes de guardarse; no se reemplazan equivalencias existentes ni se aceptan destinos desconocidos o de baja confianza. Sin la clave, sigue disponible la enseñanza explícita, pero no la inferencia automática.
+Con `OPENAI_API_KEY` configurada, el intérprete también puede aprender automáticamente equivalencias nuevas cuando el mensaje permite inferirlas con alta confianza y apuntan a productos, categorías, acciones, unidades o ubicaciones conocidas. Las propuestas se validan antes de guardarse; no se reemplazan equivalencias existentes ni se aceptan destinos desconocidos o de baja confianza. Sin la clave, sigue disponible la enseñanza explícita, pero no la inferencia automática.
 
 OpenAI no se reentrena automáticamente con cada conversación. El vocabulario aprendido se aplica localmente antes de interpretar mensajes futuros; si se necesita OpenAI, recibe el mensaje ya normalizado, además del inventario, las unidades y factores guardados, las memorias explícitas y las entradas relevantes del catálogo. Las equivalencias se conservan en la base de datos para futuras conversaciones.
 
